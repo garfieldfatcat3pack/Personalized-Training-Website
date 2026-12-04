@@ -1,0 +1,6 @@
+[
+ {"capability":"code","source":"index.html, app.js, style.css","outcome":"ported into the home page, script logic kept intact","status":"verified","next_action":"none"},
+ {"capability":"records","source":"browser localStorage demo data (fictional, generated in code)","outcome":"kept in browser, same storage key","status":"verified","next_action":"none"},
+ {"capability":"schema/auth/storage/endpoints/schedules/secrets/payments","source":"none detected","outcome":"absent","status":"verified","next_action":"none"},
+ {"capability":"assets","source":"icon.png","outcome":"used as favicon and brand icon","status":"verified","next_action":"none"}
+]

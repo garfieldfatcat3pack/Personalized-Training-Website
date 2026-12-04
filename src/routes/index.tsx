@@ -1,23 +1,46 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useEffect } from "react";
+import { startTrainingJournal } from "../lib/training-journal";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "Training Journal · Program Demo" },
+      { name: "description", content: "Try a 24-week strength program journal with fictional workouts." },
+      { property: "og:title", content: "Training Journal · Program Demo" },
+      { property: "og:description", content: "Try a 24-week strength program journal with fictional workouts." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
 function Index() {
+  useEffect(() => {
+    startTrainingJournal();
+  }, []);
+
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
+    <>
+      <a className="skip" href="#main">Skip to content</a>
+      <aside className="rail">
+        <a className="brand" href="#today">
+          <img src="/icon.png" width={40} height={40} alt="" />
+          <span>Training Journal<small>PROGRAM DEMO</small></span>
+        </a>
+        <nav aria-label="Main navigation" id="navigation"></nav>
+        <footer>
+          <span className="status-indicator"></span>
+          <div>
+            <strong id="storage-status" role="status">Demo data</strong>
+            <small>Fictional workouts</small>
+          </div>
+        </footer>
+      </aside>
+      <main id="main" tabIndex={-1}></main>
+      <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+      <div className="toast" id="notice" role="status" hidden></div>
+    </>
   );
 }

@@ -28,3 +28,5 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- The Training Journal app logic lives in src/lib/training-journal.ts, ported unchanged from the original vanilla-JS demo and started from the home page; it uses hash navigation and browser storage by design (fictional demo data, no accounts).
