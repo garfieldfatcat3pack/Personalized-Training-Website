@@ -13,6 +13,7 @@ export function JournalNotice({ onAccepted }: { onAccepted: () => void }) {
     <main className="journal-notice data-page" id="main" tabIndex={-1}>
       <h1>Your training log</h1>
       <p>Your training log is saved only in this browser on this device. TODO(owner): legal business name can't see it, back it up or restore it. Anyone who uses this browser can see it, and clearing your browser data deletes it, so export a backup regularly.</p>
+      <p className="fitness-warning"><strong>Not medical advice:</strong> talk to a doctor before starting or changing training; stop and get help for pain, dizziness, chest pain or shortness of breath. <Link to="/terms" hash="fitness-disclaimer" target="_blank" rel="noopener noreferrer">Read the fitness disclaimer</Link>.</p>
       <form onSubmit={event => {
         event.preventDefault();
         try { acceptNotice(localStorage, adult, agrees); onAccepted(); }

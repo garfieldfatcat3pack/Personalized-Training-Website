@@ -2,7 +2,7 @@ import { z } from "zod";
 
 export const JOURNAL_KEY = "training-program-demo-browser-v1";
 export const ACCEPTANCE_KEY = "training-journal-notice-acceptance-v1";
-export const TERMS_VERSION = "2026-12-05";
+export const TERMS_VERSION = "2026-12-05.2";
 export const JOURNAL_KEYS = [JOURNAL_KEY, ACCEPTANCE_KEY] as const;
 
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(value => {

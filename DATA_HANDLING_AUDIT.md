@@ -57,14 +57,9 @@ Export retains the raw values of both journal keys, including all fields, and ad
 
 ## Owner placeholders / remaining legal work
 
-- `TODO(owner): legal business name`: shared footer on every content page; first-visit notice; `/privacy` operator/training sections; `/terms` operator/local-record/contact sections; `/cookies` contact section; existing `/contact` operator section.
-- `TODO(owner): contact email`: shared footer, `/contact` plain text and mail link, `/privacy` operator/privacy-request sections, `/terms` contact section, `/cookies` contact section.
-- `TODO(owner): mailing address`: `/contact`, `/privacy`, `/terms`.
-- `TODO(owner): payment model`, `TODO(owner): refund terms`, `TODO(owner): state and country you operate from`: `/terms`.
-- `TODO(owner): email provider and retention period`: `/privacy`.
-- Legal-review placeholders: `/privacy` for Washington/California requirements; `/terms` for applicable law and automatic renewal before subscriptions.
+See `LEGAL_REVIEW_TODOS.md` for every exact owner/lawyer marker and each current source location, including the Terms and Refund Policy update.
 
-The linked policies document current behavior and unresolved owner details; they are not a guarantee of legal compliance. The separate `/health-data-privacy` page is now implemented. Refunds and accessibility pages remain outside this three-privacy-page request.
+The linked policies document current behavior and unresolved owner details; they are not a guarantee of legal compliance. The separate health-data and refund policies are implemented. The accessibility statement remains outside the current request.
 
 ## Three-privacy-page update
 
@@ -86,3 +81,11 @@ The 45-day response and appeal language, non-discrimination, under-13 contact de
 | `TODO(owner): how users will be notified of material privacy policy changes before they take effect` | Privacy: Policy changes; Health policy: If our practices change |
 
 The known US-only audience was used instead of an EU/UK placeholder. No GDPR section, geo-blocking, contact form, automatic policy notification or new tracking was added. The cookie table calls the platform cookie “Hosting version cookie”; the exact platform names remain in this audit, while the public notice uses the hosting description. Actual hosting-log fields and retention cannot be inferred from anonymous analytics retention and remain visibly unresolved.
+
+## Terms and Refund Policy update
+
+Expanded `/terms` and created `/refunds`, each with contents, “Effective December 5, 2026,” and the rendered lawyer-review comment. Added the prominent Terms fitness disclaimer and a linked short warning to the required journal notice. Both exact footer links appear through the existing root footer.
+
+The Terms acceptance version is now `2026-12-05.2`; neither storage key changed. Previous-version acceptance asks again. Browser tests at 375px and 1280px entered and finished a workout with a local note, 47.5 kg and 6 reps, then confirmed renewed acceptance preserved the entire journal value byte-for-byte and read those results back on screen. Every one of the six footer links was exercised from all nine content pages at both widths (108 link checks). Contents anchors, review comments, age/agreement gating and the linked disclaimer passed with no page errors or horizontal overflow. The latest automated suite has 25 passing tests.
+
+No training behavior, animations, analytics setting, account, payment collection or video feature was changed or added. Subscription safeguards are conditional policy commitments, not working checkout/cancellation controls. Payment model, exact refund terms, refund timing, operator/contact details, Terms-change notification, governing law and the lawyer's dispute choice still require completion before launch. The current app is not described as free without owner confirmation.

@@ -38,4 +38,6 @@ use the editor.
 - Keep backup validation and storage operations in the browser-only journal-data module; this prevents uploads and imports from transferring another user's acceptance.
 - Abort/reload mounted journal state when another tab changes journal data or acceptance; this prevents stale tabs from restoring deleted or imported records.
 - Never serialize user input or thrown values to analytics or editor diagnostics; fixed error messages prevent accidental health-data disclosure.
-- Use the shared policy shell's opt-in draft/date/contents options for privacy pages; this keeps their format consistent without changing existing Terms or journal consent versions.
+- Use the shared policy shell's opt-in draft/date/contents options for legal pages; this keeps dates, draft comments and contents consistent.
+- Change TERMS_VERSION when Terms materially change, without renaming storage keys; this requires renewed local acceptance while preserving saved training records.
+- Keep numeric legal-draft limits in terms-rules with concrete tests; this prevents the displayed limits from drifting from the owner's instructions.

@@ -22,3 +22,9 @@
 - [x] Add exact footer labels and verify every new link at 375px and 1280px.
 - [x] Check compatibility and saved-record regressions; list unresolved owner facts.
 - [x] Suggest design/scroll-animation directions without implementing them: subtle section fades, a restrained training-ledger layout, and a quieter grouped footer.
+
+# Terms, refunds and fitness disclaimer
+- [x] Expand Terms and add Refund Policy with contents, effective date, review comments and unresolved owner/lawyer facts.
+- [x] Add linked notice disclaimer, exact shared footer links and renewed Terms acceptance without changing training records.
+- [x] Test every footer link and disclaimer at 375px and 1280px, saved-record compatibility and legal rule tests.
+- [x] Report all owner/lawyer placeholders and features that are not present.

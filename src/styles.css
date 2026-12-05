@@ -358,6 +358,9 @@ body:has(.rail) .site-footer { margin-left: 234px; }
 .notice-checkbox input[type=checkbox] { width: 24px; min-width: 24px; height: 24px; min-height: 24px; margin-top: 2px; accent-color: var(--landing-forest); }
 .notice-checkbox a { display: inline; }
 .journal-notice > a { margin-right: 24px; }
+.fitness-warning { border-left: 4px solid var(--landing-forest); padding: 16px 20px; background: var(--landing-green); color: var(--landing-ink); }
+.fitness-warning a { display: inline; }
+.policy-page section.fitness-warning { border-top: 0; }
 .data-dialog { margin: auto; border-radius: 8px; background: var(--landing-paper); color: var(--landing-ink); }
 .data-dialog p { margin: 20px 0; }
 .storage-list { margin: 0; display: grid; gap: 12px; }

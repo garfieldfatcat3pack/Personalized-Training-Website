@@ -26,4 +26,8 @@ describe("App routing", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
     expect(router.matchRoutes("/health-data-privacy").at(-1)?.routeId).toBe("/health-data-privacy");
   });
+  it("provides the refund and cancellation policy at /refunds", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    expect(router.matchRoutes("/refunds").at(-1)?.routeId).toBe("/refunds");
+  });
 });

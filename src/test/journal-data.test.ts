@@ -25,7 +25,7 @@ describe("Journal notice", () => {
   });
   it("saves the acceptance date and terms version", () => {
     acceptNotice(localStorage, true, true, new Date("2026-12-05T20:00:00Z"));
-    expect(JSON.parse(localStorage.getItem(ACCEPTANCE_KEY) ?? "null")).toEqual({ acceptedAt: "2026-12-05T20:00:00.000Z", termsVersion: "2026-12-05" });
+    expect(JSON.parse(localStorage.getItem(ACCEPTANCE_KEY) ?? "null")).toEqual({ acceptedAt: "2026-12-05T20:00:00.000Z", termsVersion: "2026-12-05.2" });
   });
   it("blocks all journal initialization writes before acceptance", () => {
     startTrainingJournal()();
@@ -34,8 +34,10 @@ describe("Journal notice", () => {
   it("shows the notice again for changed Terms without touching existing records", () => {
     const original = JSON.stringify(journal());
     localStorage.setItem(JOURNAL_KEY, original);
-    localStorage.setItem(ACCEPTANCE_KEY, JSON.stringify({ acceptedAt: "2026-12-05T20:00:00Z", termsVersion: "previous" }));
+    localStorage.setItem(ACCEPTANCE_KEY, JSON.stringify({ acceptedAt: "2026-12-05T20:00:00Z", termsVersion: "2026-12-05" }));
     expect(hasCurrentAcceptance(localStorage)).toBe(false);
+    startTrainingJournal()();
+    expect(localStorage.getItem(JOURNAL_KEY)).toBe(original);
     acceptNotice(localStorage, true, true);
     expect(localStorage.getItem(JOURNAL_KEY)).toBe(original);
   });
