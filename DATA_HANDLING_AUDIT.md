@@ -64,4 +64,25 @@ Export retains the raw values of both journal keys, including all fields, and ad
 - `TODO(owner): email provider and retention period`: `/privacy`.
 - Legal-review placeholders: `/privacy` for Washington/California requirements; `/terms` for applicable law and automatic renewal before subscriptions.
 
-The linked policies document current behavior and unresolved owner details; they are not a guarantee of legal compliance. Health-data-specific, refunds and accessibility policy pages are outside this prompt's linked-notice/cookie scope and remain for the later legal-pages step.
+The linked policies document current behavior and unresolved owner details; they are not a guarantee of legal compliance. The separate `/health-data-privacy` page is now implemented. Refunds and accessibility pages remain outside this three-privacy-page request.
+
+## Three-privacy-page update
+
+Privacy, Consumer Health Data Privacy and Cookie policies include contents, an effective date of December 5, 2026, and a rendered HTML draft-review comment. The shared footer has their exact full labels. Journal logic, storage keys, Terms version and animations were not changed.
+
+The 45-day response and appeal language, non-discrimination, under-13 contact deletion and consent-before-future-health-data-collection language are owner-directed commitments, not automated workflows. No email service or privacy-request handler was invented. Those practices require the owner to establish the process before launch.
+
+### TODO(owner) inventory for this update
+
+| Exact marker | Every location in these pages |
+| --- | --- |
+| `TODO(owner): legal business name` | Privacy: Who we are; Health policy: Who this policy covers and Contact us; Cookies: Contact; existing shared footer on all pages |
+| `TODO(owner): contact email` | Privacy: Who we are, request instructions, appeal instructions, Children; Health policy: Your control and requests, Contact us; Cookies: Contact; existing shared footer |
+| `TODO(owner): mailing address` | Privacy: Who we are; Health policy: Contact us |
+| `TODO(owner): email correspondence retention period` | Privacy: Information received and retention |
+| `TODO(owner): hosting log fields, operator access and retention period` | Privacy: Information received and retention |
+| `TODO(owner): email service provider` | Privacy: Service providers |
+| `TODO(owner): privacy request verification and appeal contact process` | Privacy: Privacy requests and appeals |
+| `TODO(owner): how users will be notified of material privacy policy changes before they take effect` | Privacy: Policy changes; Health policy: If our practices change |
+
+The known US-only audience was used instead of an EU/UK placeholder. No GDPR section, geo-blocking, contact form, automatic policy notification or new tracking was added. The cookie table calls the platform cookie “Hosting version cookie”; the exact platform names remain in this audit, while the public notice uses the hosting description. Actual hosting-log fields and retention cannot be inferred from anonymous analytics retention and remain visibly unresolved.

@@ -6,9 +6,10 @@ export function SiteFooter() {
       <span>© 2026 TODO(owner): legal business name</span>
       <span>TODO(owner): contact email</span>
       <Link to="/contact">Contact</Link>
-      <Link to="/privacy">Privacy</Link>
+      <Link to="/privacy">Privacy Policy</Link>
+      <Link to="/health-data-privacy">Consumer Health Data Privacy Policy</Link>
       <Link to="/terms">Terms</Link>
-      <Link to="/cookies">Cookies</Link>
+      <Link to="/cookies">Cookie Policy</Link>
     </footer>
   );
 }

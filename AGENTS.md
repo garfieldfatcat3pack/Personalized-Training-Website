@@ -38,3 +38,4 @@ use the editor.
 - Keep backup validation and storage operations in the browser-only journal-data module; this prevents uploads and imports from transferring another user's acceptance.
 - Abort/reload mounted journal state when another tab changes journal data or acceptance; this prevents stale tabs from restoring deleted or imported records.
 - Never serialize user input or thrown values to analytics or editor diagnostics; fixed error messages prevent accidental health-data disclosure.
+- Use the shared policy shell's opt-in draft/date/contents options for privacy pages; this keeps their format consistent without changing existing Terms or journal consent versions.

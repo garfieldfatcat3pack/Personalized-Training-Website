@@ -16,3 +16,9 @@
 - [x] Add validated JSON export/import and confirmed deletion in Your data.
 - [x] Audit storage, tracking, cookies and outside connections; add the linked Terms, Privacy and Cookie policies.
 - [x] Test consent, existing records, backups, deletion, privacy and mobile/desktop layouts.
+
+# Three privacy pages
+- [x] Update Privacy and Cookie policies; add Consumer Health Data Privacy Policy with contents, effective dates and draft comments.
+- [x] Add exact footer labels and verify every new link at 375px and 1280px.
+- [x] Check compatibility and saved-record regressions; list unresolved owner facts.
+- [x] Suggest design/scroll-animation directions without implementing them: subtle section fades, a restrained training-ledger layout, and a quieter grouped footer.
