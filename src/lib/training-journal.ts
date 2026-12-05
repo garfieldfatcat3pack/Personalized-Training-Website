@@ -2,6 +2,7 @@
 /* eslint-disable */
 // Ported unchanged from the original Training Journal demo (vanilla JS, hash navigation).
 export function startTrainingJournal() {
+  const listeners = new AbortController();
   const key = 'training-program-demo-browser-v1';
   const firstDay = '2026-11-30';
   const demoToday = '2026-12-07';
@@ -413,7 +414,7 @@ export function startTrainingJournal() {
       s.status = 'Completed';
       changeSession('#session/'+s.id,view==='edit'?'Corrections saved.':'Workout saved to demo history.');
     }
-  });
+  }, {signal:listeners.signal});
 
   main.addEventListener('input', event => {
     const element = event.target;
@@ -434,16 +435,22 @@ export function startTrainingJournal() {
       set[field] = element.value===''?null:element.valueAsNumber;
     }
     save();
-  });
+  }, {signal:listeners.signal});
   main.addEventListener('change', event => {
     if (event.target.id==='history-block') location.hash = '#history/' + event.target.value;
     if (event.target.id==='history-week') location.hash = '#history/' + route().block + '/' + event.target.value;
-  });
+  }, {signal:listeners.signal});
 
   window.addEventListener('hashchange', () => {
     if (dialog.open) dialog.close();
     render(true);
-  });
+  }, {signal:listeners.signal});
   save();
   render();
+  return () => {
+    listeners.abort();
+    clearTimeout(noticeTimer);
+    if (dialog.open) dialog.close();
+    delete document.body.dataset.storage;
+  };
 }

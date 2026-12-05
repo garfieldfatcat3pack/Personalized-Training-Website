@@ -29,4 +29,6 @@ use the editor.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
 
-- The Training Journal app logic lives in src/lib/training-journal.ts, ported unchanged from the original vanilla-JS demo and started from the home page; it uses hash navigation and browser storage by design (fictional demo data, no accounts).
+- The imported journal runs at /log using its existing hash navigation and browser-storage key; keep its data and training behavior unchanged to preserve saved records.
+- Journal event listeners are aborted on unmount so navigating between the landing page and log never leaves stale handlers.
+- The landing page reads storage only to detect a returning browser; it never creates or alters training records.
