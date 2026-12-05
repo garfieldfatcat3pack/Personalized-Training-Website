@@ -7,7 +7,6 @@ These are unresolved facts or choices, not legal approval. The footer renders on
 | `TODO(owner): legal business name` | `src/routes/contact.tsx:29`; `src/routes/cookies.tsx:39`; `src/routes/health-data-privacy.tsx:25`; `src/routes/health-data-privacy.tsx:30`; `src/routes/privacy.tsx:29`; `src/routes/refunds.tsx:36`; `src/routes/terms.tsx:35`; `src/routes/terms.tsx:39`; `src/routes/terms.tsx:40`; `src/routes/terms.tsx:48`; `src/components/journal-notice.tsx:15`; `src/components/site-footer.tsx:6` |
 | `TODO(owner): contact email` | `src/routes/contact.tsx:30` (3 occurrences); `src/routes/cookies.tsx:39`; `src/routes/health-data-privacy.tsx:28`; `src/routes/health-data-privacy.tsx:30`; `src/routes/privacy.tsx:29`; `src/routes/privacy.tsx:33` (2 occurrences); `src/routes/privacy.tsx:35`; `src/routes/refunds.tsx:34`; `src/routes/refunds.tsx:36`; `src/routes/terms.tsx:46`; `src/routes/terms.tsx:48`; `src/components/site-footer.tsx:7` |
 | `TODO(owner): mailing address` | `src/routes/contact.tsx:31`; `src/routes/health-data-privacy.tsx:30`; `src/routes/privacy.tsx:29`; `src/routes/refunds.tsx:36`; `src/routes/terms.tsx:48` |
-| `TODO(owner): payment model` | `src/routes/refunds.tsx:25` |
 | `TODO(owner): refund terms` | `src/routes/refunds.tsx:25` |
 | `TODO(owner): state and country you operate from` | `src/routes/terms.tsx:46` (2 occurrences) |
 | `TODO(owner): time to respond to refund requests and process approved refunds` | `src/routes/refunds.tsx:34` |
