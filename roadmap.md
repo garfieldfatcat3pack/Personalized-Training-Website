@@ -38,3 +38,15 @@
 - [x] Add /accessibility and the shared footer link; document image alt text, contrast ratios and known limitations.
 - [x] Verify all pages at 320px, 375px and 1280px, dark/light themes and 200% zoom; exercise the notice and journal by keyboard.
 - [x] Run automated accessibility and speed checks where available; report scores, remaining limitations and proof.
+
+# Last-review FAIL/PARTLY fixes only
+- [x] Replace arbitrary server error diagnostics with fixed, data-free notices; test failures and browser recovery.
+- [x] Correct missing session-storage disclosure and qualify unverified hosting/analytics/GPC assertions; verify policies at both widths.
+- [x] Add accessible, self-contained catastrophic recovery landmarks and legal footer; browser-test recovery actions at both widths.
+- [x] Start movement swaps with a valid nonduplicate choice; verify swap and saved-record readback.
+- [x] Correct the related future-swap bug found during checking: all previewed eligible sessions must update without changing completed sessions.
+- [x] Remove the invalid placeholder email destination; a working contact channel waits for the owner's real email.
+- [x] Show the owner's requested example@gmail.com only as a clearly labelled non-working example, never as a mail destination.
+- [x] Include Your data Lucide icons in credits; confirm their displayed use.
+- [ ] Complete owner facts, imported-code rights and operational legal processes (blocked by owner/lawyer).
+- [ ] Verify published hosting cookies/analytics and broader assistive-technology behavior (blocked by unpublished hosting and external manual testing).

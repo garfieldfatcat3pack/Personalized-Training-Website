@@ -1,3 +1,4 @@
+import { ContactEmail } from "../components/contact-email";
 import { createFileRoute } from "@tanstack/react-router";
 import { PolicyPage } from "../components/policy-page";
 
@@ -27,6 +28,6 @@ function Accessibility() {
       <li>Testing has not covered every browser, screen reader or assistive technology combination. Manual testing with screen readers and additional browsers remains necessary.</li>
       <li>The contact email below is unfinished, so an accessibility reporting channel is not yet operational.</li>
     </ul></section>
-    <section id="accessibility-contact" tabIndex={-1}><h2>Report a problem</h2><p>Contact: TODO(owner): contact email.</p><p>Tell us which page and action caused the problem and, if you can, which browser and assistive technology you used. Do not send training records or sensitive health information.</p></section>
+    <section id="accessibility-contact" tabIndex={-1}><h2>Report a problem</h2><p>Contact: <ContactEmail />.</p><p>Tell us which page and action caused the problem and, if you can, which browser and assistive technology you used. Do not send training records or sensitive health information.</p></section>
   </PolicyPage>;
 }

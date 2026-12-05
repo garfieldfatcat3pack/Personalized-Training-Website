@@ -33,11 +33,14 @@ use the editor.
 - Journal event listeners are aborted on unmount so navigating between the landing page and log never leaves stale handlers.
 - The landing page reads storage only to detect a returning browser; it never creates or alters training records.
 - Render the operator/contact footer once in the root shell; this keeps disclosures consistent across all content pages.
+- Catastrophic HTML recovery stays dependency-free and mirrors the shell's skip/main/navigation/footer and palette locally; it must still work when app imports fail.
+- Render unresolved email disclosures through ContactEmail, with a matching literal in dependency-free recovery; examples must never become mail destinations.
 - Keep a single full journal illustration on the homepage; this prevents duplicate cropped previews from peeking between sections.
 - Gate journal initialization and every save on a versioned local notice acceptance; this prevents pre-acceptance writes and preserves existing records on mere page opens.
 - Keep backup validation and storage operations in the browser-only journal-data module; this prevents uploads and imports from transferring another user's acceptance.
 - Abort/reload mounted journal state when another tab changes journal data or acceptance; this prevents stale tabs from restoring deleted or imported records.
 - Never serialize user input or thrown values to analytics or editor diagnostics; fixed error messages prevent accidental health-data disclosure.
+- Server error interception retains only an occurrence timestamp and emits a fixed notice for every console.error argument; this protects against framework serialization of sensitive thrown values.
 - Use the shared policy shell's opt-in draft/date/contents options for legal pages; this keeps dates, draft comments and contents consistent.
 - Change TERMS_VERSION when Terms materially change, without renaming storage keys; this requires renewed local acceptance while preserving saved training records.
 - Keep numeric legal-draft limits in terms-rules with concrete tests; this prevents the displayed limits from drifting from the owner's instructions.

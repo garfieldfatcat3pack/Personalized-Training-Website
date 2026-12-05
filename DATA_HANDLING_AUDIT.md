@@ -27,16 +27,18 @@ Key: `training-journal-notice-acceptance-v1` (new).
 | --- | --- | --- | --- |
 | `training-program-demo-browser-v1` | Requested journal records | Strictly necessary localStorage | Until the user deletes it or the browser clears it |
 | `training-journal-notice-acceptance-v1` | Required age/Terms notice acceptance | Strictly necessary localStorage | Until deleted; a changed Terms version requires confirmation |
+| `tsr-scroll-restoration-v1_3` | Page-navigation identifiers and scroll positions; no workout fields or notes | Strictly necessary sessionStorage | Tab session; browser session recovery may restore it |
 | `__dpl` (or `__Host-dpl` on enterprise hosting) | Lovable's published-site version consistency | Strictly necessary hosting cookie | At most 7 days, platform-managed |
 
-No application cookies or sessionStorage keys were observed in localhost tests. The hosting cookie is documented platform behavior; it cannot be checked on a published deployment because this project is not published. No sign-in, cookie-choice or optional settings key was added. The template's unused Sidebar component contains a sidebar cookie writer, but is not imported or rendered by any page and does not set a cookie on this site.
+Correction from the later review: navigation sessionStorage key `tsr-scroll-restoration-v1_3` was observed after navigating, scrolling and reloading, when `pagehide` persists positions. It can begin before journal acceptance; Delete all my data removes only the two journal localStorage keys. No application cookies were observed in localhost tests. The hosting cookie is documented platform behavior, not a published-site observation; this project is not published. No sign-in, cookie-choice or optional settings key was added. The template's unused Sidebar component is not rendered and sets no cookie here.
 
-Only necessary cookies/storage remain, so no cookie banner was added. Built-in visitor statistics do not use cookies or device storage and remain enabled. Click tracking is off; no app interaction events are sent. Lovable honors Global Privacy Control for optional interaction tracking; basic anonymous visit statistics remain counted. No ad pixels or session recorders were found.
+No banner or tracking setting was changed. Current settings were read again: visitor analytics enabled, click tracking disabled, site unpublished. Lovable documents cookie-free, device-storage-free statistics and GPC dropping interaction/custom events while basic statistics continue; this site's published requests and signal handling remain unverified. No application ad pixels, session recorders or custom analytics events were found.
 
 ## Data leaving the browser
 
 - Training inputs, localStorage records and backup files have no fetch, beacon, analytics-event or upload path. Import reads the selected file locally. Export creates a local JSON Blob.
 - Removed the application boundary's `window.__lovableEvents.captureException` call and raw exception serialization. The editor error hook receives a fixed diagnostic and pathname only; no raw thrown value, input, note, number or stack is forwarded by application code.
+- Server error interception now discards every console.error argument (including framework strings and objects), retains only an occurrence timestamp and emits a fixed notice. Request middleware and swallowed-response recovery also use fixed notices. Tests exercised thrown failures, swallowed failures and hostile objects without message/stack/cause serialization. Provider-owned logs remain outside this safeguard.
 - Lovable still provides basic published-site visit/error statistics. The preview is not counted as published-site analytics. This audit does not claim the platform makes no network requests.
 - Browser tests recorded actual requests while entering a unique private test note and numeric load; neither appeared in request URLs or bodies. No external request hosts were observed in localhost tests.
 - No automatic expiry, browser-key encryption, accounts, database, sync or training upload was added.
@@ -80,7 +82,7 @@ The 45-day response and appeal language, non-discrimination, under-13 contact de
 | `TODO(owner): privacy request verification and appeal contact process` | Privacy: Privacy requests and appeals |
 | `TODO(owner): how users will be notified of material privacy policy changes before they take effect` | Privacy: Policy changes; Health policy: If our practices change |
 
-The known US-only audience was used instead of an EU/UK placeholder. No GDPR section, geo-blocking, contact form, automatic policy notification or new tracking was added. The cookie table calls the platform cookie “Hosting version cookie”; the exact platform names remain in this audit, while the public notice uses the hosting description. Actual hosting-log fields and retention cannot be inferred from anonymous analytics retention and remain visibly unresolved.
+The known US-only audience was used instead of an EU/UK placeholder. No GDPR section, geo-blocking, contact form, automatic policy notification or new tracking was added. The public policies now identify both documented hosting-cookie variants and the observed navigation sessionStorage key, while distinguishing provider documentation from actual published-site verification. Actual hosting-log fields and retention remain unresolved.
 
 ## Terms and Refund Policy update
 

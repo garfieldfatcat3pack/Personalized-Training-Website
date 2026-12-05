@@ -39,4 +39,56 @@ describe("Accessible journal actions preserve training behavior", () => {
     expect(localStorage.getItem(JOURNAL_KEY)).toBe(original);
     cleanup();
   });
+
+  it("starts swaps with a nonduplicate replacement and still blocks duplicate movements", () => {
+    acceptNotice(localStorage, true, true);
+    document.body.innerHTML = '<main id="main" tabindex="-1"></main><nav id="navigation"></nav><dialog id="dialog"></dialog><div id="notice"></div><strong id="storage-status"></strong>';
+    const dialog = document.querySelector<HTMLDialogElement>("dialog");
+    if (!dialog) throw new Error("Missing test dialog");
+    dialog.showModal = vi.fn();
+    dialog.close = vi.fn();
+    window.history.replaceState(null, "", "/log#session/w2-1");
+    const cleanup = startTrainingJournal();
+    const swap = document.querySelector<HTMLButtonElement>('[data-action="swap"]');
+    if (!swap) throw new Error("Missing swap action");
+    swap.click();
+    const replacement = dialog.querySelector<HTMLSelectElement>('select[name="replacement"]');
+    const apply = dialog.querySelector<HTMLButtonElement>('button[type="submit"]');
+    if (!replacement || !apply) throw new Error("Missing swap fields");
+    expect(replacement.value).toBe("Back squat");
+    expect(apply.disabled).toBe(false);
+    const original = localStorage.getItem(JOURNAL_KEY);
+    replacement.value = "Front squat";
+    replacement.dispatchEvent(new Event("change", { bubbles: true }));
+    expect(apply.disabled).toBe(true);
+    expect(localStorage.getItem(JOURNAL_KEY)).toBe(original);
+    cleanup();
+  });
+
+  it("applies a future swap to all 23 eligible planned sessions without changing completed sessions", () => {
+    acceptNotice(localStorage, true, true);
+    document.body.innerHTML = '<main id="main" tabindex="-1"></main><nav id="navigation"></nav><dialog id="dialog"></dialog><div id="notice"></div><strong id="storage-status"></strong>';
+    const dialog = document.querySelector<HTMLDialogElement>("dialog");
+    if (!dialog) throw new Error("Missing test dialog");
+    dialog.showModal = vi.fn();
+    dialog.close = vi.fn();
+    window.history.replaceState(null, "", "/log#session/w2-1");
+    const cleanup = startTrainingJournal();
+    const beforeRaw = localStorage.getItem(JOURNAL_KEY);
+    if (!beforeRaw) throw new Error("Missing initial journal");
+    const before = JSON.parse(beforeRaw) as { sessions: { id: string; status: string; plan: { name: string }[] }[] };
+    const swap = document.querySelector<HTMLButtonElement>('[data-action="swap"]');
+    if (!swap) throw new Error("Missing swap action");
+    swap.click();
+    const future = dialog.querySelector<HTMLInputElement>('[name="scope"][value="future"]');
+    const apply = dialog.querySelector<HTMLButtonElement>('button[type="submit"]');
+    if (!future || !apply) throw new Error("Missing scope actions");
+    future.checked = true;
+    future.dispatchEvent(new Event("change", { bubbles: true }));
+    apply.click();
+    const after = JSON.parse(localStorage.getItem(JOURNAL_KEY) ?? "null") as typeof before;
+    expect(after.sessions.filter(s => s.plan.some(m => m.name === "Back squat"))).toHaveLength(23);
+    expect(after.sessions.filter(s => s.status === "Completed")).toEqual(before.sessions.filter(s => s.status === "Completed"));
+    cleanup();
+  });
 });

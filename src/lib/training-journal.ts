@@ -340,14 +340,16 @@ export function startTrainingJournal() {
 
   function swapMovement(s, original) {
     if (!original) return;
-    const choices = Object.keys(library).filter(name=>name!==original.name);
+    const originalName = original.name;
+    const choices = Object.keys(library).filter(name=>name!==originalName);
+    const preferred = choices.find(name=>!s.plan.some(m=>m.name===name));
     const getAffected = (scope, replacement) => sorted(state.sessions.filter(candidate =>
       candidate.status==='Planned' && candidate.date>=demoToday &&
       (candidate.id===s.id || scope==='future' && byDate(candidate,s)>0) &&
-      candidate.plan.some(m=>m.name===original.name) && !candidate.plan.some(m=>m.name===replacement)
+      candidate.plan.some(m=>m.name===originalName) && !candidate.plan.some(m=>m.name===replacement)
     ));
-    const form = formDialog('Swap movement', `<p>Replace <strong>${esc(original.name)}</strong> with</p>
-      <label>Replacement<select name="replacement">${choices.map(name=>`<option>${esc(name)}</option>`).join('')}</select></label>
+    const form = formDialog('Swap movement', `<p>Replace <strong>${esc(originalName)}</strong> with</p>
+      <label>Replacement<select name="replacement">${choices.map(name=>`<option${name===preferred?' selected':''}>${esc(name)}</option>`).join('')}</select></label>
       <fieldset><legend>Apply to</legend><label><input type="radio" name="scope" value="one" checked> This session</label>
       <label><input type="radio" name="scope" value="future"> This and later planned sessions</label></fieldset>
       <p class="muted">Sets and reps carry over. Enter a new weight when you train.</p>
@@ -356,7 +358,7 @@ export function startTrainingJournal() {
       const affected = getAffected(fields.get('scope'), replacement);
       if (!affected.some(candidate=>candidate.id===s.id)) return 'Choose a movement that is not already in this session.';
       for (const candidate of affected) {
-        for (const movement of candidate.plan.filter(m=>m.name===original.name)) {
+        for (const movement of candidate.plan.filter(m=>m.name===originalName)) {
           movement.name = replacement;
           movement.unit = library[replacement][0];
           movement.target.load = null;
@@ -374,7 +376,7 @@ export function startTrainingJournal() {
       form.querySelector('#swap-preview').innerHTML = canApply ?
         `<strong>${affected.length} ${affected.length===1?'session':'sessions'} will change</strong>
         <ul class="affected">${affected.map(candidate=>`<li>${dateLabel(candidate.date)} · Week ${candidate.week} · ${esc(candidate.title)}</li>`).join('')}</ul>
-        <p class="muted aside-label">Includes planned sessions with ${esc(original.name)} that do not already have the replacement.</p>` :
+        <p class="muted aside-label">Includes planned sessions with ${esc(originalName)} that do not already have the replacement.</p>` :
         '<p class="error">That movement is already in this session.</p>';
       form.querySelector('[type=submit]').disabled = !canApply;
     };

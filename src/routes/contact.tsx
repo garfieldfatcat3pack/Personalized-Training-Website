@@ -1,3 +1,4 @@
+import { ContactEmail } from "../components/contact-email";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import journalMark from "../assets/journal-mark.svg.asset.json";
 
@@ -26,7 +27,7 @@ function Contact() {
         <h1>Contact</h1>
         <dl className="contact-details">
           <div><dt>Legal operator</dt><dd>TODO(owner): legal business name</dd></div>
-          <div><dt>Email</dt><dd><p>TODO(owner): contact email</p><a href="mailto:TODO(owner): contact email">Email: TODO(owner): contact email</a></dd></div>
+          <div><dt>Email</dt><dd><p><ContactEmail /></p></dd></div>
           <div><dt>Mailing address</dt><dd>TODO(owner): mailing address</dd></div>
         </dl>
       </main>

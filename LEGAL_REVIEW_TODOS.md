@@ -4,8 +4,7 @@ These are unresolved facts or choices, not legal approval. The footer renders on
 
 | Exact marker | Every source location (line; occurrences on that line) |
 | --- | --- |
-| `TODO(owner): legal business name` | `src/routes/contact.tsx:28`; `src/routes/cookies.tsx:39`; `src/routes/health-data-privacy.tsx:25`; `src/routes/health-data-privacy.tsx:30`; `src/routes/privacy.tsx:29`; `src/routes/refunds.tsx:37`; `src/routes/terms.tsx:35`; `src/routes/terms.tsx:39`; `src/routes/terms.tsx:40`; `src/routes/terms.tsx:48`; `src/components/journal-notice.tsx:16`; `src/components/site-footer.tsx:6` |
-| `TODO(owner): contact email` | `src/routes/contact.tsx:29` (3 occurrences); `src/routes/cookies.tsx:39`; `src/routes/health-data-privacy.tsx:28`; `src/routes/health-data-privacy.tsx:30`; `src/routes/privacy.tsx:29`; `src/routes/privacy.tsx:33` (2 occurrences); `src/routes/privacy.tsx:35`; `src/routes/refunds.tsx:35`; `src/routes/refunds.tsx:37`; `src/routes/terms.tsx:46`; `src/routes/terms.tsx:48`; `src/components/site-footer.tsx:7`; `src/routes/accessibility.tsx:30` |
+| `TODO(owner): contact email` | Shared `src/components/contact-email.tsx`, rendered on Contact, Cookies (Contact), Consumer Health Data Privacy (requests, Contact), Privacy (operator, requests, appeal, children), Refunds (requests, Contact), Terms (disputes, Contact), Accessibility (reporting), and the root footer; matching literal in `src/lib/error-page.ts` catastrophic footer. Owner requested `example@gmail.com` temporarily; every instance explicitly says example only, not a working contact address. No mailto link exists. |
 | `TODO(owner): mailing address` | `src/routes/contact.tsx:30`; `src/routes/health-data-privacy.tsx:30`; `src/routes/privacy.tsx:29`; `src/routes/refunds.tsx:37`; `src/routes/terms.tsx:48` |
 | `TODO(owner): refund terms` | `src/routes/refunds.tsx:26` |
 | `TODO(owner): state and country you operate from` | `src/routes/terms.tsx:46` (2 occurrences) |
@@ -30,3 +29,12 @@ These are unresolved facts or choices, not legal approval. The footer renders on
 
 - The Accessibility Statement adds `TODO(owner): contact email` in its Report a problem section. This is not an operational reporting channel until the owner supplies an email.
 - Accessibility-only labels and new-tab notices do not change substantive Terms; the acceptance version and both storage keys are unchanged.
+
+## Latest FAIL/PARTLY fix verification
+
+- Contact examples are non-clickable and explicitly non-operational; the owner must supply a real monitored address.
+- Emergency recovery now includes the same legal operator placeholder and all legal footer links.
+- Navigation sessionStorage and documented hosting-cookie variants are disclosed; published behavior remains unverified.
+- Provider analytics/GPC documentation is distinguished from observed site behavior in Privacy, Cookies and shared Terms/Refund hosting notices. Settings were read, not changed: analytics on, click tracking off, unpublished.
+- No substantive Terms rule, acceptance version, payment model or journal storage key changed. Email example clarification does not establish a contact service.
+- Owner/lawyer decisions, imported code rights and actual request handling remain unfinished.
