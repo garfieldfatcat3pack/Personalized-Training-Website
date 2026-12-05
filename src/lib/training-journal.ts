@@ -76,6 +76,8 @@ export function startTrainingJournal() {
   }
   let noticeTimer;
   let query = '';
+  let searchTimer;
+  let saveAnnouncementTimer;
 
   function paintStorage() {
     document.body.dataset.storage = storageOK ? 'ok' : 'error';
@@ -97,13 +99,17 @@ export function startTrainingJournal() {
       }
     }
     paintStorage();
+    clearTimeout(saveAnnouncementTimer);
+    saveAnnouncementTimer = setTimeout(() => {
+      document.querySelector('#storage-status').textContent = storageOK ? 'Changes saved in this browser' : 'Browser storage is unavailable. Changes are temporary.';
+    }, 650);
     return storageOK;
   }
   function tell(message) {
     notice.textContent = message;
-    notice.hidden = false;
+    notice.classList.add('is-visible');
     clearTimeout(noticeTimer);
-    noticeTimer = setTimeout(() => { notice.hidden = true; }, 3700);
+    noticeTimer = setTimeout(() => { notice.classList.remove('is-visible'); notice.textContent = ''; }, 3700);
   }
   function head(kicker, title, message = '') {
     return `<header class="page-head"><span class="kicker">${esc(kicker)}</span><h1>${esc(title)}</h1>${message ? `<p class="muted">${esc(message)}</p>` : ''}</header>`;
@@ -157,6 +163,12 @@ export function startTrainingJournal() {
     const matches = sorted(list).reverse().filter(s => [s.title, ...s.log.map(m=>m.name)].some(name=>name.toLowerCase().includes(needle)));
     return sessionList(matches) || '<p class="muted">No matching workouts.</p>';
   }
+  function announceHistory(list) {
+    const needle = query.trim().toLowerCase();
+    const count = list.filter(s => [s.title, ...s.log.map(m=>m.name)].some(name=>name.toLowerCase().includes(needle))).length;
+    const summary = document.querySelector('#history-summary');
+    if (summary) summary.textContent = `${count} matching ${count === 1 ? 'workout' : 'workouts'}.`;
+  }
   function historySessions(block, week) {
     return completed().filter(s=>(!block || blockOf(s.week)===block) && (!week || s.week===week));
   }
@@ -168,7 +180,7 @@ export function startTrainingJournal() {
       <div class="history-filters"><label>Training block<select id="history-block"><option value="0">All blocks</option>${blocks.map((name,i)=>`<option value="${i+1}" ${block===i+1?'selected':''}>${name}</option>`).join('')}</select></label>
       ${block ? `<label>Week<select id="history-week"><option value="0">All weeks</option>${weeks.map(w=>`<option value="${w}" ${week===w?'selected':''}>Week ${w}</option>`).join('')}</select></label>` : ''}</div>
       <label>Search<input type="search" id="history-search" value="${esc(query)}" placeholder="e.g. dumbbell row"></label>
-      <div id="history-results">${historyResults(list)}</div></section>
+      <p id="history-summary" role="status" aria-live="polite" aria-atomic="true"></p><div id="history-results">${historyResults(list)}</div></section>
       <div class="actions section-gap"><button type="button" class="secondary" data-action="reset">Reset demo data</button></div>`;
   }
   function lastSet(s,m,i) {
@@ -182,8 +194,8 @@ export function startTrainingJournal() {
     return `<section class="panel stack" data-movement="${m.id}"><div><h2>${esc(m.name)}</h2><p class="muted aside-label">Target · ${esc(targetText(m))}${library[m.name]?.[1] ? ' · '+esc(library[m.name][1]) : ''}</p></div>
       <div class="set-grid"><div class="set-line head" aria-hidden="true"><span>Set</span><span>${m.unit?'Weight ('+m.unit+')':'Weight'}</span><span>Reps</span><span>Done</span></div>
       ${m.sets.map((set,i)=>`<div class="set-line" data-set="${i}"><span class="set-number">${i+1}</span>
-      ${m.unit ? `<input type="number" min="0" max="2000" step="any" inputmode="decimal" data-field="load" value="${esc(set.load)}" aria-label="${esc(m.name)} set ${i+1} weight in ${m.unit}">` : '<span class="muted">—</span>'}
-      <input type="number" min="1" max="1000" step="1" inputmode="numeric" data-field="reps" value="${esc(set.reps)}" ${set.done?'required':''} aria-label="${esc(m.name)} set ${i+1} reps">
+      ${m.unit ? `<label class="set-field" for="${s.id}-${m.id}-${i}-load">Weight (${esc(m.unit)})<input id="${s.id}-${m.id}-${i}-load" type="number" min="0" max="2000" step="any" inputmode="decimal" data-field="load" value="${esc(set.load)}" aria-label="${esc(m.name)} set ${i+1} weight in ${m.unit}"></label>` : '<span class="muted">—</span>'}
+      <label class="set-field" for="${s.id}-${m.id}-${i}-reps"><span data-required-label>Reps${set.done?' (required)':''}</span><input id="${s.id}-${m.id}-${i}-reps" type="number" min="1" max="1000" step="1" inputmode="numeric" data-field="reps" value="${esc(set.reps)}" ${set.done?'required':''} aria-label="${esc(m.name)} set ${i+1} reps"></label>
       <button type="button" class="${set.done?'set-counted':''}" data-action="done" aria-pressed="${set.done}" aria-label="${esc(m.name)} set ${i+1} done">${set.done?'✓':'○'}</button>
       <span class="set-ref">Last time · ${lastSet(s,m,i)}</span></div>`).join('')}</div>
       <button type="button" class="secondary" data-action="add-set">+ Add set</button>
@@ -227,6 +239,9 @@ export function startTrainingJournal() {
     else if (view==='program') main.innerHTML = program(Math.max(1,Math.min(24,parseInt(id,10)||2)));
     else if (view==='history') main.innerHTML = history(block,historyWeek);
     else main.innerHTML = today();
+    const title = main.querySelector('h1')?.textContent || 'My log';
+    document.title = `Training Journal · ${title}`;
+    if (view === 'history') announceHistory(historySessions(block,historyWeek));
     if (focus) {
       window.scrollTo(0,0);
       main.focus({preventScroll:true});
@@ -239,20 +254,47 @@ export function startTrainingJournal() {
   }
 
   function formDialog(title, body, submitLabel, onSubmit) {
-    dialog.innerHTML = `<form class="stack"><h2 id="dialog-title">${title}</h2>${body}
-      <p class="error" role="alert" data-error hidden></p>
+    const opener = document.activeElement;
+    const openerAction = opener?.dataset?.action;
+    const openerMovement = opener?.closest('[data-movement]')?.dataset.movement;
+    dialog.onclose = () => {
+      const target = opener?.isConnected ? opener : openerMovement
+        ? main.querySelector(`[data-movement="${openerMovement}"] [data-action="${openerAction}"]`)
+        : main.querySelector(`[data-action="${openerAction}"]`);
+      if (target) target.focus(); else main.focus({preventScroll:true});
+    };
+    dialog.innerHTML = `<form novalidate class="stack"><h2 id="dialog-title">${title}</h2>${body}
+      <p id="dialog-error" class="error" role="alert" data-error hidden></p>
       <div class="actions"><button type="submit" class="primary">${submitLabel}</button><button type="button" class="secondary" data-cancel>Cancel</button></div></form>`;
     const form = dialog.querySelector('form');
     const error = form.querySelector('[data-error]');
     form.querySelector('[data-cancel]').onclick = () => dialog.close();
     form.onsubmit = event => {
       event.preventDefault();
+      const invalid = form.querySelector('input:invalid, select:invalid');
+      if (invalid) {
+        invalid.setAttribute('aria-invalid', 'true');
+        invalid.setAttribute('aria-describedby', 'dialog-error');
+        error.textContent = invalid.validationMessage;
+        error.hidden = false;
+        invalid.focus();
+        return;
+      }
       const issue = onSubmit(new FormData(form));
       if (issue) {
         error.textContent = issue;
         error.hidden = false;
+        const field = form.querySelector('input, select');
+        field?.setAttribute('aria-invalid', 'true');
+        field?.setAttribute('aria-describedby', 'dialog-error');
+        field?.focus();
       }
     };
+    form.addEventListener('input', event => {
+      event.target.removeAttribute('aria-invalid');
+      event.target.removeAttribute('aria-describedby');
+      error.hidden = true;
+    });
     dialog.showModal();
     return form;
   }
@@ -277,7 +319,7 @@ export function startTrainingJournal() {
 
   function moveSession(s) {
     const form = formDialog('Move session', `<p>${esc(s.title)} is scheduled for <strong>${dateLabel(s.date)}</strong>.</p>
-      <label>New date<input type="date" name="date" required value="${s.date}" min="${demoToday}" max="${dateOffset(firstDay,167)}"></label>
+      <label>New date (required)<input type="date" name="date" required value="${s.date}" min="${demoToday}" max="${dateOffset(firstDay,167)}"></label>
       <p class="muted" id="move-preview" aria-live="polite"></p>`, 'Move this session', fields => {
       const nextDate = fields.get('date');
       if (!/^\d{4}-\d{2}-\d{2}$/.test(nextDate) || nextDate<demoToday || nextDate>dateOffset(firstDay,167)) return 'Choose a date within the remaining demo calendar.';
@@ -288,7 +330,7 @@ export function startTrainingJournal() {
     const paint = () => {
       const date = form.elements.date.value;
       const count = state.sessions.filter(other=>other.id!==s.id && other.date===date).length;
-      form.querySelector('#move-preview').textContent = date ?
+      form.querySelector('#move-preview').textContent = date && form.elements.date.validity.valid ?
         `${dateLabel(s.date)} → ${dateLabel(date)}. This session stays in Week ${s.week}. Other sessions keep their dates.${count ? ` There ${count===1?'is one other session':'are '+count+' other sessions'} on the new date.` : ''}` : 'Choose a new date to preview the move.';
       form.querySelector('[type=submit]').disabled = !date || date===s.date || !form.elements.date.validity.valid;
     };
@@ -327,6 +369,8 @@ export function startTrainingJournal() {
       const fields = new FormData(form);
       const affected = getAffected(fields.get('scope'),fields.get('replacement'));
       const canApply = affected.some(candidate=>candidate.id===s.id);
+      form.elements.replacement.setAttribute('aria-invalid', String(!canApply));
+      form.elements.replacement.setAttribute('aria-describedby', 'swap-preview');
       form.querySelector('#swap-preview').innerHTML = canApply ?
         `<strong>${affected.length} ${affected.length===1?'session':'sessions'} will change</strong>
         <ul class="affected">${affected.map(candidate=>`<li>${dateLabel(candidate.date)} · Week ${candidate.week} · ${esc(candidate.title)}</li>`).join('')}</ul>
@@ -338,9 +382,26 @@ export function startTrainingJournal() {
     paint();
   }
 
+  function showFieldError(input) {
+    const row = input.closest('[data-set]');
+    if (!row) return;
+    let error = row.querySelector('[data-field-error]');
+    if (!error) {
+      error = document.createElement('p');
+      error.className = 'error field-error';
+      error.dataset.fieldError = '';
+      error.id = `${input.id}-error`;
+      error.setAttribute('role', 'alert');
+      row.append(error);
+    }
+    error.textContent = input.validity.valueMissing ? 'Enter reps before marking this set as done.' : input.validationMessage;
+    input.setAttribute('aria-invalid', 'true');
+    input.setAttribute('aria-describedby', error.id);
+    input.focus();
+  }
   function reportInvalid() {
     const invalid = main.querySelector('input:invalid');
-    if (invalid) invalid.reportValidity();
+    if (invalid) showFieldError(invalid);
     return !!invalid;
   }
 
@@ -388,17 +449,19 @@ export function startTrainingJournal() {
         repsInput.required = true;
         const invalid = row.querySelector('input:invalid');
         if (invalid) {
-          invalid.reportValidity();
+          showFieldError(invalid);
           repsInput.required = false;
           return;
         }
       }
       set.done = !set.done;
       row.querySelector('[data-field="reps"]').required = set.done;
+      row.querySelector('[data-required-label]').textContent = set.done ? 'Reps (required)' : 'Reps';
       button.textContent = set.done?'✓':'○';
       button.setAttribute('aria-pressed',String(set.done));
       button.classList.toggle('set-counted',set.done);
       save();
+      tell(set.done ? 'Set marked done.' : 'Set marked not done.');
     }
     if (action==='add-set' && movement && !reportInvalid()) {
       movement.sets.push(blankSet());
@@ -431,8 +494,16 @@ export function startTrainingJournal() {
     const {s,block,historyWeek} = route();
     if (element.id==='history-search') {
       query = element.value;
-      document.querySelector('#history-results').innerHTML = historyResults(historySessions(block,historyWeek));
+      const list = historySessions(block,historyWeek);
+      document.querySelector('#history-results').innerHTML = historyResults(list);
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => announceHistory(list), 300);
       return;
+    }
+    if (element.validity?.valid) {
+      element.removeAttribute('aria-invalid');
+      element.removeAttribute('aria-describedby');
+      element.closest('[data-set]')?.querySelector('[data-field-error]')?.remove();
     }
     const field = element.dataset.field;
     if (!field || !s) return;
@@ -461,6 +532,8 @@ export function startTrainingJournal() {
   return () => {
     listeners.abort();
     clearTimeout(noticeTimer);
+    clearTimeout(searchTimer);
+    clearTimeout(saveAnnouncementTimer);
     if (dialog.open) dialog.close();
     delete document.body.dataset.storage;
   };

@@ -4,6 +4,7 @@ import { Download, Upload, Trash2 } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { ACCEPTANCE_KEY, JOURNAL_KEY, createBackup, deleteJournalData, hasCurrentAcceptance, readAcceptance, replaceJournal, validateBackup } from "../lib/journal-data";
 import { downloadBackup } from "../lib/download-backup";
+import { PageHeader } from "../components/page-header";
 
 export const Route = createFileRoute("/your-data")({
   head: () => ({ meta: [
@@ -45,12 +46,12 @@ function YourData() {
 
   return (
     <>
-      <a className="skip" href="#data-main">Skip to content</a>
-      <main className="data-page" id="data-main" tabIndex={-1}>
+      <PageHeader />
+      <main className="data-page" id="main" tabIndex={-1}>
         <Link to="/log">← Journal</Link>
         <h1>Your data</h1>
         <p>Your training records stay in this browser. Backups contain unencrypted training data; keep them somewhere private. There is no automatic expiry or online restore.</p>
-        {error && <p className="error" role="alert">{error}</p>}
+
         {message && <p role="status">{message}</p>}
         <section className="data-section" aria-labelledby="export-title">
           <h2 id="export-title">Back up your journal</h2>
@@ -66,13 +67,14 @@ function YourData() {
           <p>Import replaces the journal in this browser, rather than merging it. Your current notice acceptance stays unchanged.</p>
           {!accepted && <p><Link to="/log">Open the journal</Link> to accept the notice before importing.</p>}
           <label htmlFor="backup-file">Backup JSON file</label>
-          <input id="backup-file" ref={fileInput} type="file" accept=".json,application/json" disabled={!accepted} onChange={() => { setPending(null); setError(""); }} />
+          <input id="backup-file" aria-invalid={!!error} aria-describedby={error ? "backup-error" : undefined} ref={fileInput} type="file" accept=".json,application/json" disabled={!accepted} onChange={() => { setPending(null); setError(""); }} />
+          {error && <p id="backup-error" className="error" role="alert">{error}</p>}
           <Button variant="journalOutline" disabled={!accepted} onClick={async () => {
             setError(""); setMessage("");
             const file = fileInput.current?.files?.[0];
-            if (!file) { setError("Choose a backup JSON file first."); return; }
+            if (!file) { setError("Choose a backup JSON file first."); fileInput.current?.focus(); return; }
             try { const raw = validateBackup(await file.text()); setPending({ raw, name: file.name }); setConfirmation("import"); }
-            catch { setError("This is not a valid Training Journal backup. Nothing has been changed."); }
+            catch { setError("This is not a valid Training Journal backup. Nothing has been changed."); fileInput.current?.focus(); }
           }}><Upload aria-hidden="true" /> Import backup</Button>
         </section>
         <section className="data-section" aria-labelledby="delete-title">

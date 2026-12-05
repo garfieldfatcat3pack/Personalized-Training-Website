@@ -32,3 +32,9 @@
 # Refund timing
 - [x] Set practical reply and approved-refund deadlines within the suggested 4–7 business-day range; remove the timing placeholder.
 - [x] Test the numeric rules and check the Refund Policy at 375px and 1280px without changing journal behavior.
+
+# Site-wide accessibility
+- [x] Fix skip focus, contrast, labels, announcements, validation and keyboard focus without changing saved training behavior.
+- [x] Add /accessibility and the shared footer link; document image alt text, contrast ratios and known limitations.
+- [x] Verify all pages at 320px, 375px and 1280px, dark/light themes and 200% zoom; exercise the notice and journal by keyboard.
+- [x] Run automated accessibility and speed checks where available; report scores, remaining limitations and proof.

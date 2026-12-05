@@ -41,3 +41,6 @@ use the editor.
 - Use the shared policy shell's opt-in draft/date/contents options for legal pages; this keeps dates, draft comments and contents consistent.
 - Change TERMS_VERSION when Terms materially change, without renaming storage keys; this requires renewed local acceptance while preserving saved training records.
 - Keep numeric legal-draft limits in terms-rules with concrete tests; this prevents the displayed limits from drifting from the owner's instructions.
+- Render the first skip link and footer in the document shell, with skip activation calling focus-main without changing the hash; this preserves journal views and covers recovery pages.
+- Use PageHeader for policy, notice, data and recovery pages; this supplies consistent header/navigation landmarks without changing journal content.
+- Keep native browser dialog/date/file controls and test their keyboard focus, Escape and restoration; this avoids replacing established browser accessibility with custom focus traps.

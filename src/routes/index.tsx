@@ -64,13 +64,12 @@ function Index() {
   }, []);
   return (
     <div className="landing">
-      <a className="skip" href="#landing-main">Skip to content</a>
       {returning && <div className="returning-bar"><Button asChild variant="journalOutline"><Link to="/log">Continue to your log <ArrowRight aria-hidden="true" /></Link></Button></div>}
       <header className="landing-header">
         <Link className="brand" to="/"><img src={journalMark.url} width={40} height={40} alt="" /><span>Training Journal</span></Link>
         <nav aria-label="Site navigation"><Link to="/log">Open my log <ArrowRight aria-hidden="true" size={18} /></Link></nav>
       </header>
-      <main className="landing-main" id="landing-main" tabIndex={-1}>
+      <main className="landing-main" id="main" tabIndex={-1}>
         <section className="landing-hero-track" ref={hero} aria-labelledby="landing-title">
           <div className="landing-hero-pin">
             <div className="landing-copy">

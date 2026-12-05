@@ -11,6 +11,7 @@ export function SiteFooter() {
       <Link to="/terms">Terms of Service</Link>
       <Link to="/refunds">Refund Policy</Link>
       <Link to="/cookies">Cookie Policy</Link>
+      <Link to="/accessibility">Accessibility Statement</Link>
     </footer>
   );
 }

@@ -18,12 +18,11 @@ export const Route = createFileRoute("/contact")({
 function Contact() {
   return (
     <div className="landing">
-      <a className="skip" href="#contact-main">Skip to content</a>
       <header className="landing-header">
         <Link className="brand" to="/"><img src={journalMark.url} width={40} height={40} alt="" /><span>Training Journal</span></Link>
         <nav aria-label="Site navigation"><Link to="/">Home</Link></nav>
       </header>
-      <main className="contact-main" id="contact-main" tabIndex={-1}>
+      <main className="contact-main" id="main" tabIndex={-1}>
         <h1>Contact</h1>
         <dl className="contact-details">
           <div><dt>Legal operator</dt><dd>TODO(owner): legal business name</dd></div>

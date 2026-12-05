@@ -4,9 +4,9 @@ These are unresolved facts or choices, not legal approval. The footer renders on
 
 | Exact marker | Every source location (line; occurrences on that line) |
 | --- | --- |
-| `TODO(owner): legal business name` | `src/routes/contact.tsx:29`; `src/routes/cookies.tsx:39`; `src/routes/health-data-privacy.tsx:25`; `src/routes/health-data-privacy.tsx:30`; `src/routes/privacy.tsx:29`; `src/routes/refunds.tsx:37`; `src/routes/terms.tsx:35`; `src/routes/terms.tsx:39`; `src/routes/terms.tsx:40`; `src/routes/terms.tsx:48`; `src/components/journal-notice.tsx:15`; `src/components/site-footer.tsx:6` |
-| `TODO(owner): contact email` | `src/routes/contact.tsx:30` (3 occurrences); `src/routes/cookies.tsx:39`; `src/routes/health-data-privacy.tsx:28`; `src/routes/health-data-privacy.tsx:30`; `src/routes/privacy.tsx:29`; `src/routes/privacy.tsx:33` (2 occurrences); `src/routes/privacy.tsx:35`; `src/routes/refunds.tsx:35`; `src/routes/refunds.tsx:37`; `src/routes/terms.tsx:46`; `src/routes/terms.tsx:48`; `src/components/site-footer.tsx:7` |
-| `TODO(owner): mailing address` | `src/routes/contact.tsx:31`; `src/routes/health-data-privacy.tsx:30`; `src/routes/privacy.tsx:29`; `src/routes/refunds.tsx:37`; `src/routes/terms.tsx:48` |
+| `TODO(owner): legal business name` | `src/routes/contact.tsx:28`; `src/routes/cookies.tsx:39`; `src/routes/health-data-privacy.tsx:25`; `src/routes/health-data-privacy.tsx:30`; `src/routes/privacy.tsx:29`; `src/routes/refunds.tsx:37`; `src/routes/terms.tsx:35`; `src/routes/terms.tsx:39`; `src/routes/terms.tsx:40`; `src/routes/terms.tsx:48`; `src/components/journal-notice.tsx:16`; `src/components/site-footer.tsx:6` |
+| `TODO(owner): contact email` | `src/routes/contact.tsx:29` (3 occurrences); `src/routes/cookies.tsx:39`; `src/routes/health-data-privacy.tsx:28`; `src/routes/health-data-privacy.tsx:30`; `src/routes/privacy.tsx:29`; `src/routes/privacy.tsx:33` (2 occurrences); `src/routes/privacy.tsx:35`; `src/routes/refunds.tsx:35`; `src/routes/refunds.tsx:37`; `src/routes/terms.tsx:46`; `src/routes/terms.tsx:48`; `src/components/site-footer.tsx:7`; `src/routes/accessibility.tsx:30` |
+| `TODO(owner): mailing address` | `src/routes/contact.tsx:30`; `src/routes/health-data-privacy.tsx:30`; `src/routes/privacy.tsx:29`; `src/routes/refunds.tsx:37`; `src/routes/terms.tsx:48` |
 | `TODO(owner): refund terms` | `src/routes/refunds.tsx:26` |
 | `TODO(owner): state and country you operate from` | `src/routes/terms.tsx:46` (2 occurrences) |
 | `TODO(owner): how users will receive advance notice of material Terms changes` | `src/routes/terms.tsx:47` |
@@ -25,3 +25,8 @@ These are unresolved facts or choices, not legal approval. The footer renders on
 - Automated tests cover required confirmations, acceptance version, unchanged records, backups, deletion, routes and the requested legal numeric limits.
 - No technique handbook or analysis screen exists, so no warning was added to a nonexistent screen.
 - Owner facts and the dispute choice require completion and qualified legal review before launch.
+
+## Accessibility update
+
+- The Accessibility Statement adds `TODO(owner): contact email` in its Report a problem section. This is not an operational reporting channel until the owner supplies an email.
+- Accessibility-only labels and new-tab notices do not change substantive Terms; the acceptance version and both storage keys are unchanged.

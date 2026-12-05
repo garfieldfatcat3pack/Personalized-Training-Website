@@ -35,12 +35,11 @@ function TrainingLog() {
     return () => window.removeEventListener("storage", onStorage);
   }, []);
   useEffect(() => { if (accepted) return startTrainingJournal(); return undefined; }, [accepted, generation]);
-  if (accepted === null) return <main className="data-page"><h1>Your training log</h1><p role="status">Opening your journal…</p></main>;
+  if (accepted === null) return <main className="data-page" id="main" tabIndex={-1}><h1>Your training log</h1><p role="status">Opening your journal…</p></main>;
   if (!accepted) return <JournalNotice onAccepted={() => setAccepted(true)} />;
   return (
     <>
-      <a className="skip" href="#main">Skip to content</a>
-      <aside className="rail">
+      <header className="rail">
         <a className="brand" href="#today">
           <img src={journalMark.url} width={40} height={40} alt="" />
           <span>Training Journal<small>PROGRAM DEMO</small></span>
@@ -48,14 +47,14 @@ function TrainingLog() {
         <Link className="journal-home" to="/">← Home</Link>
         <Link className="journal-data-link" to="/your-data">Your data</Link>
         <nav aria-label="Main navigation" id="navigation"></nav>
-        <footer>
+        <div className="rail-status">
           <span className="status-indicator"></span>
           <div><strong id="storage-status" role="status">Demo data</strong><small>Fictional workouts</small></div>
-        </footer>
-      </aside>
+        </div>
+      </header>
       <main id="main" tabIndex={-1}></main>
       <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
-      <div className="toast" id="notice" role="status" hidden></div>
+      <div className="toast" id="notice" role="status" aria-live="polite" aria-atomic="true"></div>
     </>
   );
 }

@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
+import { PageHeader } from "./page-header";
 
 export function PolicyPage({ title, children, contents, draft = false }: {
   title: string;
@@ -10,8 +11,8 @@ export function PolicyPage({ title, children, contents, draft = false }: {
   return (
     <>
       {draft && <div hidden dangerouslySetInnerHTML={{ __html: "<!-- Draft written with AI help. Have a qualified lawyer review before launch. -->" }} />}
-      <a className="skip" href="#policy-main">Skip to content</a>
-      <main className="data-page policy-page" id="policy-main" tabIndex={-1}>
+      <PageHeader />
+      <main className="data-page policy-page" id="main" tabIndex={-1}>
         <Link to="/log">← Journal</Link>
         <h1>{title}</h1>
         <p className="muted">{draft ? "Effective December 5, 2026" : "Version: 2026-12-05"}</p>
