@@ -11,4 +11,10 @@ describe("Owner-requested Terms limits", () => {
   it("allows 30 days for informal dispute resolution", () => {
     expect(TERMS_RULES.informalResolutionDays).toBe(30);
   });
+  it("sets refund replies to 5 business days, within the owner's 4–7 day range", () => {
+    expect(TERMS_RULES.refundReplyBusinessDays).toBe(5);
+  });
+  it("sets approved refund issuance to 7 business days, within the owner's 4–7 day range", () => {
+    expect(TERMS_RULES.refundIssueBusinessDays).toBe(7);
+  });
 });

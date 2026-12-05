@@ -28,3 +28,7 @@
 - [x] Add linked notice disclaimer, exact shared footer links and renewed Terms acceptance without changing training records.
 - [x] Test every footer link and disclaimer at 375px and 1280px, saved-record compatibility and legal rule tests.
 - [x] Report all owner/lawyer placeholders and features that are not present.
+
+# Refund timing
+- [x] Set practical reply and approved-refund deadlines within the suggested 4–7 business-day range; remove the timing placeholder.
+- [x] Test the numeric rules and check the Refund Policy at 375px and 1280px without changing journal behavior.
