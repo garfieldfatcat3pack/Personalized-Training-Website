@@ -1,0 +1,67 @@
+# Browser-only data audit
+
+Checked 2026-12-05. The site is not published. Visitor analytics is enabled and click tracking is disabled, verified through project settings. No settings were changed by this task.
+
+## Saved journal fields
+
+Key: `training-program-demo-browser-v1` (unchanged).
+
+- `version`: identifies the journal format.
+- `sessions[]`: 72 sessions in the existing program.
+- Session `id`, `week`, `title`, `date`: navigation, grouping, search and scheduling.
+- Session `status`: Planned, In progress or Completed; drives editing and history.
+- Session `plan[]`: movement `id`, `name`, `unit`, and `target` (`sets`, `reps`, `load`); used for previews, swaps and workout targets.
+- Session `log[]`: movement `id`, `name`, `unit`, `target` (or null for added movements), `sets[]` (`reps`, `load`, `done`) and `note`; used for editing, history, comparisons and recorded results.
+
+Every existing field is used. None was removed or renamed. No body measurements, images, videos, face points, email addresses, account identifiers or history search queries are saved by the journal. There is no technique analyzer and none was added.
+
+Key: `training-journal-notice-acceptance-v1` (new).
+
+- `acceptedAt`: ISO acceptance timestamp.
+- `termsVersion`: accepted Terms version. A version mismatch reopens the notice, without touching the journal. No expiry timer.
+- The checked boxes are not separately stored; an acceptance can only be saved after both are checked.
+
+## Cookies and browser storage
+
+| Name | Purpose | Classification | Lifetime |
+| --- | --- | --- | --- |
+| `training-program-demo-browser-v1` | Requested journal records | Strictly necessary localStorage | Until the user deletes it or the browser clears it |
+| `training-journal-notice-acceptance-v1` | Required age/Terms notice acceptance | Strictly necessary localStorage | Until deleted; a changed Terms version requires confirmation |
+| `__dpl` (or `__Host-dpl` on enterprise hosting) | Lovable's published-site version consistency | Strictly necessary hosting cookie | At most 7 days, platform-managed |
+
+No application cookies or sessionStorage keys were observed in localhost tests. The hosting cookie is documented platform behavior; it cannot be checked on a published deployment because this project is not published. No sign-in, cookie-choice or optional settings key was added. The template's unused Sidebar component contains a sidebar cookie writer, but is not imported or rendered by any page and does not set a cookie on this site.
+
+Only necessary cookies/storage remain, so no cookie banner was added. Built-in visitor statistics do not use cookies or device storage and remain enabled. Click tracking is off; no app interaction events are sent. Lovable honors Global Privacy Control for optional interaction tracking; basic anonymous visit statistics remain counted. No ad pixels or session recorders were found.
+
+## Data leaving the browser
+
+- Training inputs, localStorage records and backup files have no fetch, beacon, analytics-event or upload path. Import reads the selected file locally. Export creates a local JSON Blob.
+- Removed the application boundary's `window.__lovableEvents.captureException` call and raw exception serialization. The editor error hook receives a fixed diagnostic and pathname only; no raw thrown value, input, note, number or stack is forwarded by application code.
+- Lovable still provides basic published-site visit/error statistics. The preview is not counted as published-site analytics. This audit does not claim the platform makes no network requests.
+- Browser tests recorded actual requests while entering a unique private test note and numeric load; neither appeared in request URLs or bodies. No external request hosts were observed in localhost tests.
+- No automatic expiry, browser-key encryption, accounts, database, sync or training upload was added.
+
+## Domains and outside connections
+
+| Domain / connection | Purpose | Evidence |
+| --- | --- | --- |
+| The site's own origin | Application pages, files, original icon and journal screenshot through same-origin `/__l5e/assets-v1/` URLs | Source and browser network inspection; localhost tests contacted only `localhost` |
+| Lovable's platform-managed analytics/hosting endpoints | Built-in anonymous visit/error statistics and hosting | Analytics enabled in settings. Exact collection hostname is not exposed in app source/settings and cannot be verified before publication; no hostname guessed. |
+| `lovable.dev` | External privacy-policy link, opened only if selected | Link in `/privacy` and `/cookies`; not an embed, font or tracking script |
+
+There are no Google Fonts or other font requests (system fonts), YouTube/Vimeo/map/social embeds, ad providers, session recorders or app API integrations. SVG's `http://www.w3.org/2000/svg` namespace is not a network request. Email links open the user's chosen mail application; the contact email is still an owner placeholder.
+
+## Backup controls
+
+Export retains the raw values of both journal keys, including all fields, and adds a backup format version and export timestamp. The dated download is unencrypted. Import strictly validates the envelope, supported schema, all fields, IDs, dates, status, units, numbers and duplicate IDs before presenting a replacement confirmation. It restores training records only: current acceptance belongs to this browser's user, never to the backup. Invalid imports and cancellation do not change storage. Deletion removes both journal keys, not unrelated site storage, hosting cookies, other devices or downloaded backup files.
+
+## Owner placeholders / remaining legal work
+
+- `TODO(owner): legal business name`: shared footer on every content page; first-visit notice; `/privacy` operator/training sections; `/terms` operator/local-record/contact sections; `/cookies` contact section; existing `/contact` operator section.
+- `TODO(owner): contact email`: shared footer, `/contact` plain text and mail link, `/privacy` operator/privacy-request sections, `/terms` contact section, `/cookies` contact section.
+- `TODO(owner): mailing address`: `/contact`, `/privacy`, `/terms`.
+- `TODO(owner): payment model`, `TODO(owner): refund terms`, `TODO(owner): state and country you operate from`: `/terms`.
+- `TODO(owner): email provider and retention period`: `/privacy`.
+- Legal-review placeholders: `/privacy` for Washington/California requirements; `/terms` for applicable law and automatic renewal before subscriptions.
+
+The linked policies document current behavior and unresolved owner details; they are not a guarantee of legal compliance. Health-data-specific, refunds and accessibility policy pages are outside this prompt's linked-notice/cookie scope and remain for the later legal-pages step.

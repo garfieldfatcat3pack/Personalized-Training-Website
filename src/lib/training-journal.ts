@@ -1,7 +1,9 @@
 // @ts-nocheck
 /* eslint-disable */
 // Ported unchanged from the original Training Journal demo (vanilla JS, hash navigation).
+import { hasCurrentAcceptance } from './journal-data';
 export function startTrainingJournal() {
+  if (!hasCurrentAcceptance(localStorage)) return () => {};
   const listeners = new AbortController();
   const key = 'training-program-demo-browser-v1';
   const firstDay = '2026-11-30';
@@ -59,8 +61,10 @@ export function startTrainingJournal() {
   let state = initialState();
   let storageOK = true;
   let storageLocked = false;
+  let hasExistingData = false;
   try {
     const raw = localStorage.getItem(key);
+    hasExistingData = raw !== null;
     if (raw) {
       const saved = JSON.parse(raw);
       if (saved.version !== 1 || !Array.isArray(saved.sessions) || saved.sessions.length !== 72) throw Error('Unknown demo data');
@@ -78,6 +82,12 @@ export function startTrainingJournal() {
     document.querySelector('#storage-status').textContent = storageOK ? 'Saved in this browser' : 'Changes are temporary';
   }
   function save() {
+    if (!hasCurrentAcceptance(localStorage)) {
+      storageOK = false;
+      storageLocked = true;
+      paintStorage();
+      return false;
+    }
     if (!storageLocked) {
       try {
         localStorage.setItem(key, JSON.stringify(state));
@@ -445,7 +455,8 @@ export function startTrainingJournal() {
     if (dialog.open) dialog.close();
     render(true);
   }, {signal:listeners.signal});
-  save();
+  // Merely opening a journal must never rewrite existing training records.
+  if (!hasExistingData && !storageLocked) save(); else paintStorage();
   render();
   return () => {
     listeners.abort();

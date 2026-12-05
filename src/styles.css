@@ -340,6 +340,34 @@ body:has(.rail) .site-footer { margin-left: 234px; }
 @media (max-width: 830px) { body:has(.rail) .site-footer { margin-left: 0; } }
 .returning-bar { background: var(--landing-green); text-align: center; padding: 10px 20px; border-bottom: 1px solid var(--landing-border); }
 .journal-home { display: inline-flex; align-items: center; min-height: 44px; margin-top: 12px; font-size: 14px; text-underline-offset: 4px; }
+.journal-data-link { display: inline-flex; align-items: center; min-height: 44px; margin-top: 8px; text-underline-offset: 4px; }
+.data-page { width: 100%; max-width: 900px; margin: auto; padding: 44px 32px 64px; color: var(--landing-ink); overflow-wrap: anywhere; }
+.data-page h1 { font-size: 48px; letter-spacing: 0; margin: 24px 0; }
+.data-page h2, .data-dialog h2 { letter-spacing: 0; }
+.data-page > p { margin: 16px 0; }
+.data-page a { text-decoration: underline; text-underline-offset: 4px; display: inline-flex; align-items: center; min-height: 24px; }
+.data-page .landing-button, .data-dialog .landing-button { min-height: 44px; height: auto; padding: 10px 16px; white-space: normal; text-align: center; border-radius: 8px; }
+.data-page :focus-visible, .data-dialog :focus-visible { outline: 3px solid var(--landing-focus); outline-offset: 3px; }
+.data-section, .policy-page section { border-top: 1px solid var(--landing-border); margin-top: 28px; padding-top: 24px; display: grid; gap: 16px; }
+.data-section .landing-button { justify-self: start; }
+.data-delete { color: var(--warning); }
+.data-page input[type=file] { background: var(--landing-paper); }
+.journal-notice { max-width: 760px; min-height: 70svh; }
+.journal-notice form { display: grid; gap: 24px; margin: 32px 0; }
+.notice-checkbox { display: flex; align-items: flex-start; gap: 12px; font-weight: 500; }
+.notice-checkbox input[type=checkbox] { width: 24px; min-width: 24px; height: 24px; min-height: 24px; margin-top: 2px; accent-color: var(--landing-forest); }
+.notice-checkbox a { display: inline; }
+.journal-notice > a { margin-right: 24px; }
+.data-dialog { margin: auto; border-radius: 8px; background: var(--landing-paper); color: var(--landing-ink); }
+.data-dialog p { margin: 20px 0; }
+.storage-list { margin: 0; display: grid; gap: 12px; }
+.storage-list dt { font-weight: 650; }
+.storage-list dd { margin: 0 0 12px; }
+@media (max-width: 767px) {
+  .data-page { padding: 28px 20px 48px; }
+  .data-page h1 { font-size: 36px; }
+  .journal-data-link { margin-top: 0; }
+}
 @media (min-width: 768px) and (max-width: 1000px) { .landing h1 { font-size: 54px; } }
 @media (max-width: 767px) {
   .landing-header { padding: 18px 16px; gap: 8px; }

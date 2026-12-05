@@ -1,7 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { startTrainingJournal } from "../lib/training-journal";
 import journalMark from "../assets/journal-mark.svg.asset.json";
+import { hasCurrentAcceptance, JOURNAL_KEY, ACCEPTANCE_KEY } from "../lib/journal-data";
+import { JournalNotice } from "../components/journal-notice";
 
 export const Route = createFileRoute("/log")({
   head: () => ({
@@ -18,7 +20,23 @@ export const Route = createFileRoute("/log")({
 });
 
 function TrainingLog() {
-  useEffect(() => startTrainingJournal(), []);
+  const [accepted, setAccepted] = useState<boolean | null>(null);
+  const [generation, setGeneration] = useState(0);
+  useEffect(() => {
+    const checkAcceptance = () => { try { setAccepted(hasCurrentAcceptance(localStorage)); } catch { setAccepted(false); } };
+    checkAcceptance();
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === ACCEPTANCE_KEY || event.key === JOURNAL_KEY || event.key === null) {
+        checkAcceptance();
+        setGeneration(value => value + 1);
+      }
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
+  useEffect(() => { if (accepted) return startTrainingJournal(); return undefined; }, [accepted, generation]);
+  if (accepted === null) return <main className="data-page"><h1>Your training log</h1><p role="status">Opening your journal…</p></main>;
+  if (!accepted) return <JournalNotice onAccepted={() => setAccepted(true)} />;
   return (
     <>
       <a className="skip" href="#main">Skip to content</a>
@@ -28,6 +46,7 @@ function TrainingLog() {
           <span>Training Journal<small>PROGRAM DEMO</small></span>
         </a>
         <Link className="journal-home" to="/">← Home</Link>
+        <Link className="journal-data-link" to="/your-data">Your data</Link>
         <nav aria-label="Main navigation" id="navigation"></nav>
         <footer>
           <span className="status-indicator"></span>

@@ -10,3 +10,9 @@
 - [x] Audit claims and reviews; add shared operator footer and contact page.
 - [x] Replace the unknown-origin icon and record image credits.
 - [x] Verify homepage, contact and journal at 375px and 1280px; run existing tests.
+
+# Browser-only data controls
+- [x] Gate journal saving behind the age/terms notice; preserve existing records byte-for-byte.
+- [x] Add validated JSON export/import and confirmed deletion in Your data.
+- [x] Audit storage, tracking, cookies and outside connections; add the linked Terms, Privacy and Cookie policies.
+- [x] Test consent, existing records, backups, deletion, privacy and mobile/desktop layouts.

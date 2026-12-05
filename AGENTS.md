@@ -34,3 +34,7 @@ use the editor.
 - The landing page reads storage only to detect a returning browser; it never creates or alters training records.
 - Render the operator/contact footer once in the root shell; this keeps disclosures consistent across all content pages.
 - Keep a single full journal illustration on the homepage; this prevents duplicate cropped previews from peeking between sections.
+- Gate journal initialization and every save on a versioned local notice acceptance; this prevents pre-acceptance writes and preserves existing records on mere page opens.
+- Keep backup validation and storage operations in the browser-only journal-data module; this prevents uploads and imports from transferring another user's acceptance.
+- Abort/reload mounted journal state when another tab changes journal data or acceptance; this prevents stale tabs from restoring deleted or imported records.
+- Never serialize user input or thrown values to analytics or editor diagnostics; fixed error messages prevent accidental health-data disclosure.
