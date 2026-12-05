@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { startTrainingJournal } from "../lib/training-journal";
+import journalMark from "../assets/journal-mark.svg.asset.json";
 
 export const Route = createFileRoute("/log")({
   head: () => ({
@@ -23,7 +24,7 @@ function TrainingLog() {
       <a className="skip" href="#main">Skip to content</a>
       <aside className="rail">
         <a className="brand" href="#today">
-          <img src="/icon.png" width={40} height={40} alt="" />
+          <img src={journalMark.url} width={40} height={40} alt="" />
           <span>Training Journal<small>PROGRAM DEMO</small></span>
         </a>
         <Link className="journal-home" to="/">← Home</Link>

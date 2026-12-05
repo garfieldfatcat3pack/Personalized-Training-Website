@@ -18,4 +18,8 @@ describe("App routing", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
     expect(router.matchRoutes("/log").at(-1)?.routeId).toBe("/log");
   });
+  it("makes contact details available at /contact", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    expect(router.matchRoutes("/contact").at(-1)?.routeId).toBe("/contact");
+  });
 });

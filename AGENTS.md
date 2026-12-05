@@ -32,3 +32,5 @@ use the editor.
 - The imported journal runs at /log using its existing hash navigation and browser-storage key; keep its data and training behavior unchanged to preserve saved records.
 - Journal event listeners are aborted on unmount so navigating between the landing page and log never leaves stale handlers.
 - The landing page reads storage only to detect a returning browser; it never creates or alters training records.
+- Render the operator/contact footer once in the root shell; this keeps disclosures consistent across all content pages.
+- Keep a single full journal illustration on the homepage; this prevents duplicate cropped previews from peeking between sections.

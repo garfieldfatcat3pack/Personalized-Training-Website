@@ -4,14 +4,15 @@ import { ArrowRight, CalendarDays, ListFilter, NotebookPen } from "lucide-react"
 import { Button } from "../components/ui/button";
 import { hasSavedTraining } from "../lib/journal-storage";
 import journalImage from "../assets/journal-program.png.asset.json";
+import journalMark from "../assets/journal-mark.svg.asset.json";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Training Journal · See your training clearly" },
+      { title: "Training Journal · Plan, record and review" },
       { name: "description", content: "Move planned workouts, record sets and notes, and search your training history. Your records stay in your own browser." },
-      { property: "og:title", content: "Training Journal · See your training clearly" },
-      { property: "og:description", content: "Plan your sessions, record your work and revisit your training history in one browser-only journal." },
+      { property: "og:title", content: "Training Journal · Plan, record and review" },
+      { property: "og:description", content: "Move planned sessions, record sets and notes, and revisit your history in a browser-only journal." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -66,15 +67,15 @@ function Index() {
       <a className="skip" href="#landing-main">Skip to content</a>
       {returning && <div className="returning-bar"><Button asChild variant="journalOutline"><Link to="/log">Continue to your log <ArrowRight aria-hidden="true" /></Link></Button></div>}
       <header className="landing-header">
-        <Link className="brand" to="/"><img src="/icon.png" width={40} height={40} alt="" /><span>Training Journal</span></Link>
+        <Link className="brand" to="/"><img src={journalMark.url} width={40} height={40} alt="" /><span>Training Journal</span></Link>
         <nav aria-label="Site navigation"><Link to="/log">Open my log <ArrowRight aria-hidden="true" size={18} /></Link></nav>
       </header>
       <main className="landing-main" id="landing-main" tabIndex={-1}>
         <section className="landing-hero-track" ref={hero} aria-labelledby="landing-title">
           <div className="landing-hero-pin">
             <div className="landing-copy">
-              <p className="landing-eyebrow">For athletes who write their own programs</p>
-              <h1 id="landing-title">You know how to train.<br />Now see it all.</h1>
+              <p className="landing-eyebrow">For athletes who plan their own training</p>
+              <h1 id="landing-title">Training Journal</h1>
               <p className="landing-description">Move planned workouts to another date, record your sets and movement notes, and find past sessions in a searchable training history.</p>
               <div className="landing-actions">
                 <Button asChild variant="journal"><Link to="/log">Start your training log <ArrowRight aria-hidden="true" /></Link></Button>
@@ -91,7 +92,6 @@ function Index() {
                 <li><span>Track</span><p>Record sets and notes. Find completed workouts with history filters.</p></li>
               </ul>
             </div>
-            <div className="landing-preview-strip" aria-hidden="true"><img src={journalImage.url} alt="" width={768} height={857} /></div>
           </div>
         </section>
         <section className="landing-how" id="how-it-works" tabIndex={-1} aria-labelledby="how-title">
@@ -105,7 +105,7 @@ function Index() {
           <div className="landing-bottom-action"><Button asChild variant="journal"><Link to="/log">Open my log <ArrowRight aria-hidden="true" /></Link></Button><p>Starts with sample workouts in the existing program.</p></div>
         </section>
       </main>
-      <footer className="landing-footer"><span>Training Journal</span><span>Saved on your device, in your browser.</span></footer>
+      {/* Only real testimonials, used with permission, reflecting the person's actual experience; disclose any free access, payment or relationship next to the quote. */}
     </div>
   );
 }
