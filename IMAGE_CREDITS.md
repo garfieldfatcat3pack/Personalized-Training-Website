@@ -4,7 +4,7 @@
 | --- | --- | --- |
 | `src/assets/journal-program.png.asset.json` | Screenshot captured in this project of this journal's own Program view; fictional sample sessions, no third-party app or identifiable person. | Project-created screenshot; underlying imported journal's license was not supplied. Not a stock image or third-party screenshot. |
 | `src/assets/journal-mark.svg.asset.json` and `public/favicon.svg` | Original notebook mark drawn for this project in this change. No external image, logo, or icon library used. | Project-created original artwork; no third-party license required. |
-| CalendarDays, NotebookPen, ListFilter and ArrowRight homepage icons; Download, Upload and Trash2 on Your data | Lucide (`lucide-react`), https://lucide.dev/license | ISC license. |
+| CalendarDays, NotebookPen, ListFilter and ArrowRight homepage icons; Download, Upload and Trash2 on Your data; Target, CalendarDays, Dumbbell, ArrowLeft and ArrowRight on the goal picker | Lucide (`lucide-react`), https://lucide.dev/license | ISC license. |
 
 Removed `public/icon.png`: included in the imported Training-Program-Demo archive, but its original creator and license are unknown. The owner did not separately create or upload it.
 

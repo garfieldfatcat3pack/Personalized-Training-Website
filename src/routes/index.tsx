@@ -77,7 +77,7 @@ function Index() {
               <h1 id="landing-title">Training Journal</h1>
               <p className="landing-description">Move planned workouts to another date, record your sets and movement notes, and find past sessions in a searchable training history.</p>
               <div className="landing-actions">
-                <Button asChild variant="journal"><Link to="/log">Start your training log <ArrowRight aria-hidden="true" /></Link></Button>
+                 <Button asChild variant="journal"><Link to="/plan">Build my training plan <ArrowRight aria-hidden="true" /></Link></Button>
                 <Button asChild variant="journalOutline"><a href="#how-it-works" onClick={event => {
                   event.preventDefault();
                   const target = document.getElementById("how-it-works");

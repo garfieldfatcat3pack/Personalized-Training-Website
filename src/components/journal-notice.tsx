@@ -4,7 +4,7 @@ import { Button } from "./ui/button";
 import { acceptNotice, TERMS_VERSION } from "../lib/journal-data";
 import { PageHeader } from "./page-header";
 
-export function JournalNotice({ onAccepted }: { onAccepted: () => void }) {
+export function JournalNotice({ onAccepted, submitLabel = "Start my log" }: { onAccepted: () => void; submitLabel?: string }) {
   const [adult, setAdult] = useState(false);
   const [agrees, setAgrees] = useState(false);
   const [error, setError] = useState("");
@@ -22,7 +22,7 @@ export function JournalNotice({ onAccepted }: { onAccepted: () => void }) {
       }}>
         <label className="notice-checkbox"><input type="checkbox" required checked={adult} onChange={event => setAdult(event.target.checked)} /><span>I am 18 or older (required).</span></label>
         <label className="notice-checkbox"><input type="checkbox" required checked={agrees} onChange={event => setAgrees(event.target.checked)} /><span>I agree to the <Link to="/terms" target="_blank" rel="noopener noreferrer">Terms of Service (opens in a new tab)</Link> and have read the <Link to="/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy (opens in a new tab)</Link> (required).</span></label>
-        <Button type="submit" variant="journal" disabled={!adult || !agrees}>Start my log</Button>
+        <Button type="submit" variant="journal" disabled={!adult || !agrees}>{submitLabel}</Button>
         {error && <p className="error" role="alert">{error}</p>}
       </form>
       <p className="muted">Terms version: {TERMS_VERSION}</p>

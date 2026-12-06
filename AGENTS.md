@@ -47,3 +47,6 @@ use the editor.
 - Render the first skip link and footer in the document shell, with skip activation calling focus-main without changing the hash; this preserves journal views and covers recovery pages.
 - Use PageHeader for policy, notice, data and recovery pages; this supplies consistent header/navigation landmarks without changing journal content.
 - Keep native browser dialog/date/file controls and test their keyboard focus, Escape and restoration; this avoids replacing established browser accessibility with custom focus traps.
+- Goal plans use optional program metadata within the existing journal key and schema; legacy metadata-free journals remain unchanged and new plans never overwrite any existing journal.
+- Generate goal presets with browser-safe pure functions and keep quiz answers out of URLs, requests and diagnostics; this keeps sensitive choices local and testable.
+- Derive goal-plan calendars, block counts and backup validation from program metadata while retaining the imported demo path; this supports variable durations without changing legacy records.

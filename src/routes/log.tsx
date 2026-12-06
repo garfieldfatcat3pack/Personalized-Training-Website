@@ -46,10 +46,11 @@ function TrainingLog() {
         </a>
         <Link className="journal-home" to="/">← Home</Link>
         <Link className="journal-data-link" to="/your-data">Your data</Link>
+        <Link className="journal-data-link" to="/plan">Build a plan</Link>
         <nav aria-label="Main navigation" id="navigation"></nav>
         <div className="rail-status">
           <span className="status-indicator"></span>
-          <div><strong id="storage-status" role="status">Demo data</strong><small>Fictional workouts</small></div>
+          <div><strong id="storage-status" role="status">Demo data</strong><small id="program-kind">Fictional workouts</small></div>
         </div>
       </header>
       <main id="main" tabIndex={-1}></main>

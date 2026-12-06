@@ -1,13 +1,14 @@
 // @ts-nocheck
 /* eslint-disable */
 // Ported unchanged from the original Training Journal demo (vanilla JS, hash navigation).
-import { hasCurrentAcceptance } from './journal-data';
+import { hasCurrentAcceptance, journalSchema } from './journal-data';
+import { buildGoalPlan, GOALS, phaseFor } from './goal-plan';
 export function startTrainingJournal() {
   if (!hasCurrentAcceptance(localStorage)) return () => {};
   const listeners = new AbortController();
   const key = 'training-program-demo-browser-v1';
-  const firstDay = '2026-11-30';
-  const demoToday = '2026-12-07';
+  let firstDay = '2026-11-30';
+  let demoToday = '2026-12-07';
   const format = new Intl.DateTimeFormat('en-US', {weekday:'short', month:'short', day:'numeric', timeZone:'UTC'});
   const dateLabel = date => format.format(new Date(date + 'T12:00:00Z'));
   const dateOffset = (date, days) => new Date(Date.parse(date + 'T00:00:00Z') + days * 86400000).toISOString().slice(0,10);
@@ -16,7 +17,7 @@ export function startTrainingJournal() {
   const nav = document.querySelector('#navigation');
   const notice = document.querySelector('#notice');
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const blocks = ['Foundation', 'Strength base', 'Power', 'Technique', 'Integration', 'Consolidation'];
+  let blocks = ['Foundation', 'Strength base', 'Power', 'Technique', 'Integration', 'Consolidation'];
   const library = {
     'Front squat': ['kg', ''],
     'Back squat': ['kg', ''],
@@ -67,13 +68,30 @@ export function startTrainingJournal() {
     hasExistingData = raw !== null;
     if (raw) {
       const saved = JSON.parse(raw);
-      if (saved.version !== 1 || !Array.isArray(saved.sessions) || saved.sessions.length !== 72) throw Error('Unknown demo data');
+      if (saved.program) journalSchema.parse(saved);
+      else if (saved.version !== 1 || !Array.isArray(saved.sessions) || saved.sessions.length !== 72) throw Error('Unknown demo data');
       state = saved;
     }
   } catch {
     storageOK = false;
     storageLocked = true;
   }
+  const customProgram = state.program;
+  const totalWeeks = customProgram?.weeks ?? 24;
+  const totalSessions = state.sessions.length;
+  if (customProgram) {
+    firstDay = customProgram.startDate;
+    const now = new Date();
+    demoToday = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+    blocks = Array.from({length:Math.ceil(totalWeeks/4)}, (_, i) => [...new Set(Array.from({length:Math.min(4,totalWeeks-i*4)},(_,j)=>phaseFor(i*4+j+1,totalWeeks)))].join(' / '));
+    for (const name of Object.keys(library)) delete library[name];
+    for (const s of state.sessions) for (const m of s.plan) library[m.name] = [m.unit, [/dumbbell/i.test(m.name) ? 'Weight per dumbbell' : '', /Single-arm|Single-leg|lunge|bound|Dead bug/i.test(m.name) ? 'Reps per side' : ''].filter(Boolean).join(' · ')];
+    const kind = document.querySelector('#program-kind');
+    if (kind) kind.textContent = GOALS[customProgram.goal].title;
+    const brandNote = document.querySelector('.brand small');
+    if (brandNote) brandNote.textContent = 'GOAL PLAN';
+  }
+  const endDate = dateOffset(firstDay, totalWeeks*7-1);
   let noticeTimer;
   let query = '';
   let searchTimer;
@@ -127,12 +145,12 @@ export function startTrainingJournal() {
   const targetText = m => m.target ? `${m.target.sets} × ${m.target.reps}${m.target.load===null?'':` at ${m.target.load} ${m.unit}`}` : 'Added during training';
   const resultText = (s,m) => `${s.load===null?'':s.load + ' ' + m.unit + ' × '}${s.reps} reps`;
   function today() {
-    const next = sorted(state.sessions.filter(s => s.status !== 'Completed' && s.date>=demoToday))[0];
+    const next = sorted(state.sessions.filter(s => s.status !== 'Completed' && (customProgram || s.date>=demoToday)))[0];
     const active = sorted(state.sessions.filter(s => s.status === 'In progress'));
-    const week = next?.week ?? 24;
+    const week = next?.week ?? totalWeeks;
     const block = blockOf(week);
     const activity = sorted(state.sessions.filter(s => s.date >= demoToday && s.date < dateOffset(demoToday,7)));
-    return head(`DEMO CALENDAR · ${dateLabel(demoToday).toUpperCase()}`, 'Today', 'Try the Training Journal with fictional workouts.') +
+    return head(`${customProgram ? 'YOUR CALENDAR' : 'DEMO CALENDAR'} · ${dateLabel(demoToday).toUpperCase()}`, 'Today', customProgram ? 'Your goal plan. Adjust the schedule around recovery and your other training.' : 'Try the Training Journal with fictional workouts.') +
       `<div class="home-grid"><section class="hero" aria-labelledby="next-title">
       <span class="kicker">${next?.date===demoToday ? 'TODAY’S WORKOUT' : 'NEXT WORKOUT'}</span>
       <h2 id="next-title">${next ? esc(next.title) : 'Program complete'}</h2>
@@ -142,18 +160,20 @@ export function startTrainingJournal() {
       <section class="panel stack"><div class="section-head"><h2>This week</h2><a href="#program/${week}">Full program</a></div>
       <div>${sessionList(activity) || '<p class="muted">No workouts scheduled this week.</p>'}</div></section></div>
       ${active.some(s=>s.id!==next?.id) ? `<section class="panel section-gap stack"><h2>In progress</h2><div>${sessionList(active.filter(s=>s.id!==next?.id))}</div></section>` : ''}
-      <section class="panel section-gap stack"><div class="section-head"><div><span class="kicker">24-WEEK STRENGTH PROGRAM</span><h2>${completed().length} of 72 sessions completed</h2></div><a class="button secondary" href="#program/${week}">Browse program</a></div>
-      <progress class="progress" max="72" value="${completed().length}" aria-label="Program completion"></progress></section>`;
+      <section class="panel section-gap stack"><div class="section-head"><div><span class="kicker">${totalWeeks}-WEEK ${customProgram ? esc(GOALS[customProgram.goal].title.toUpperCase()) : 'STRENGTH PROGRAM'}</span><h2>${completed().length} of ${totalSessions} sessions completed</h2></div><a class="button secondary" href="#program/${week}">Browse program</a></div>
+      <progress class="progress" max="${totalSessions}" value="${completed().length}" aria-label="Program completion"></progress></section>`;
   }
   function program(week) {
     const block = blockOf(week);
     const cards = blocks.map((name, i) => {
       const start = i*4+1;
       const count = completed().filter(s=>blockOf(s.week)===i+1).length;
-      return `<a class="block-link" href="#program/${start}" ${i+1===block?'aria-current="true"':''}><span class="kicker">BLOCK ${i+1}</span><strong>${name}</strong><small>Weeks ${start}–${start+3} · ${count}/12 done</small></a>`;
+      const blockTotal = state.sessions.filter(s=>blockOf(s.week)===i+1).length;
+      return `<a class="block-link" href="#program/${start}" ${i+1===block?'aria-current="true"':''}><span class="kicker">BLOCK ${i+1}</span><strong>${name}</strong><small>Weeks ${start}–${Math.min(start+3,totalWeeks)} · ${count}/${blockTotal} done</small></a>`;
     }).join('');
-    const weeks = Array.from({length:4},(_,i)=>(block-1)*4+i+1);
-    return head('TRAINING PLAN', '24-week program', 'Six blocks of four weeks. Open a session to change its date or preview a movement swap.') +
+    const weeks = Array.from({length:4},(_,i)=>(block-1)*4+i+1).filter(w=>w<=totalWeeks);
+    return head('TRAINING PLAN', `${totalWeeks}-week program`, customProgram ? GOALS[customProgram.goal].summary : 'Six blocks of four weeks. Open a session to change its date or preview a movement swap.') +
+      (customProgram ? `<p class="fitness-warning">${esc(GOALS[customProgram.goal].advice)} Start with comfortable loads and 2–3 repetitions in reserve. Warm up first. Rest 2–3 minutes for compound lifts and jumps; 1–2 for accessories. Increase weight only after controlled sets with 2–3 reps left. Do not load jumps. Every fourth week and the final week use two sets. No guaranteed outcome.</p><p class="muted section-gap">Week ${week} · ${phaseFor(week,totalWeeks)}${week%4===0 || week===totalWeeks ? ' · Lower volume' : ''}</p>` : '') +
       `<nav class="block-grid" aria-label="Training blocks">${cards}</nav>
       <section class="section-gap stack"><div class="section-head"><h2>${blocks[block-1]}</h2><div class="week-nav" aria-label="Weeks">${weeks.map(w=>`<a class="button ${w===week?'active':''}" href="#program/${w}" ${w===week?'aria-current="page"':''}>Week ${w}</a>`).join('')}</div></div>
       ${sorted(state.sessions.filter(s=>s.week===week)).map(s=>`<article class="panel session-card"><div class="section-head"><div><p class="muted aside-label">${dateLabel(s.date)}</p><h3>${esc(s.title)}</h3></div>${status(s)}</div><p>${s.plan.map(m=>esc(m.name)).join(' · ')}</p><div class="actions"><a class="button secondary" href="#session/${s.id}">${s.status==='Completed'?'Review workout':'Open session'}</a></div></article>`).join('')}</section>`;
@@ -174,14 +194,14 @@ export function startTrainingJournal() {
   }
   function history(block = 0, week = 0) {
     const list = historySessions(block, week);
-    const weeks = Array.from({length:4},(_,i)=>(block-1)*4+i+1);
+    const weeks = Array.from({length:4},(_,i)=>(block-1)*4+i+1).filter(w=>w<=totalWeeks);
     return head('TRAINING RECORDS', 'History', 'Search by movement or session name to find exact sets and notes.') +
       `<section class="panel stack"><div class="section-head"><h2>${block ? blocks[block-1] : 'Completed sessions'}</h2><span class="pill">${list.length} ${list.length===1?'workout':'workouts'}</span></div>
       <div class="history-filters"><label>Training block<select id="history-block"><option value="0">All blocks</option>${blocks.map((name,i)=>`<option value="${i+1}" ${block===i+1?'selected':''}>${name}</option>`).join('')}</select></label>
       ${block ? `<label>Week<select id="history-week"><option value="0">All weeks</option>${weeks.map(w=>`<option value="${w}" ${week===w?'selected':''}>Week ${w}</option>`).join('')}</select></label>` : ''}</div>
       <label>Search<input type="search" id="history-search" value="${esc(query)}" placeholder="e.g. dumbbell row"></label>
       <p id="history-summary" role="status" aria-live="polite" aria-atomic="true"></p><div id="history-results">${historyResults(list)}</div></section>
-      <div class="actions section-gap"><button type="button" class="secondary" data-action="reset">Reset demo data</button></div>`;
+      <div class="actions section-gap"><button type="button" class="secondary" data-action="reset">${customProgram ? 'Reset plan workouts' : 'Reset demo data'}</button></div>`;
   }
   function lastSet(s,m,i) {
     const prior = sorted(completed().filter(p=>p.id!==s.id && byDate(p,s)<0 && p.log.some(x=>x.name===m.name && x.sets.some(y=>y.done)))).at(-1);
@@ -207,7 +227,7 @@ export function startTrainingJournal() {
     const title = `<a class="back" href="${back}">← ${s.status==='Completed'?'History':'Program'}</a>` +
       head(`BLOCK ${blockOf(s.week)} · WEEK ${s.week} · ${dateLabel(s.date).toUpperCase()}`,s.title);
     if (s.status==='Planned') {
-      const canPlan = s.date >= demoToday;
+      const canPlan = customProgram || s.date >= demoToday;
       return title + `<div class="stack editor"><section class="panel stack"><div class="section-head"><h2>Planned movements</h2>${status(s)}</div>
         <div>${s.plan.map(m=>`<div class="row"><div><h3>${esc(m.name)}</h3><p class="muted">${esc(targetText(m))}</p></div>${canPlan?`<button type="button" data-action="swap" data-plan="${m.id}">Swap</button>`:''}</div>`).join('')}</div>
         <div class="actions"><button type="button" class="primary" data-action="start">Start workout</button>${canPlan?'<button type="button" class="secondary" data-action="move">Move session</button>':''}</div></section></div>`;
@@ -227,16 +247,16 @@ export function startTrainingJournal() {
 
   function route() {
     const [view,id,weekId] = location.hash.substring(1).split('/');
-    const block = Math.max(0,Math.min(6,parseInt(id,10)||0));
+    const block = Math.max(0,Math.min(blocks.length,parseInt(id,10)||0));
     const week = parseInt(weekId,10);
     return {view,id,block,historyWeek:block && blockOf(week)===block ? week : 0,s:state.sessions.find(s=>s.id===id)};
   }
   function render(focus = false) {
     const {view,id,block,historyWeek,s} = route();
     const selected = view==='history' || s?.status==='Completed' ? 'history' : view==='program' || s?.status==='Planned' ? 'program' : 'today';
-    nav.innerHTML = [['today','Today'],['program/2','Program'],['history','History']].map(([href,label])=>`<a href="#${href}" ${href.split('/')[0]===selected?'aria-current="page"':''}>${label}</a>`).join('');
+    nav.innerHTML = [['today','Today'],[customProgram?'program/1':'program/2','Program'],['history','History']].map(([href,label])=>`<a href="#${href}" ${href.split('/')[0]===selected?'aria-current="page"':''}>${label}</a>`).join('');
     if (view==='session' || view==='edit') main.innerHTML = session(s,view==='edit' && s?.status==='Completed');
-    else if (view==='program') main.innerHTML = program(Math.max(1,Math.min(24,parseInt(id,10)||2)));
+    else if (view==='program') main.innerHTML = program(Math.max(1,Math.min(totalWeeks,parseInt(id,10)||(customProgram?1:2))));
     else if (view==='history') main.innerHTML = history(block,historyWeek);
     else main.innerHTML = today();
     const title = main.querySelector('h1')?.textContent || 'My log';
@@ -319,10 +339,10 @@ export function startTrainingJournal() {
 
   function moveSession(s) {
     const form = formDialog('Move session', `<p>${esc(s.title)} is scheduled for <strong>${dateLabel(s.date)}</strong>.</p>
-      <label>New date (required)<input type="date" name="date" required value="${s.date}" min="${demoToday}" max="${dateOffset(firstDay,167)}"></label>
+      <label>New date (required)<input type="date" name="date" required value="${s.date}" min="${customProgram ? firstDay : demoToday}" max="${endDate}"></label>
       <p class="muted" id="move-preview" aria-live="polite"></p>`, 'Move this session', fields => {
       const nextDate = fields.get('date');
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(nextDate) || nextDate<demoToday || nextDate>dateOffset(firstDay,167)) return 'Choose a date within the remaining demo calendar.';
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(nextDate) || nextDate<(customProgram?firstDay:demoToday) || nextDate>endDate) return customProgram ? 'Choose a date within your plan calendar.' : 'Choose a date within the remaining demo calendar.';
       s.date = nextDate;
       dialog.close();
       changeSession(location.hash, 'Session moved to ' + dateLabel(nextDate) + '.');
@@ -341,10 +361,11 @@ export function startTrainingJournal() {
   function swapMovement(s, original) {
     if (!original) return;
     const originalName = original.name;
-    const choices = Object.keys(library).filter(name=>name!==originalName);
+    const isJump = name => /jump|bound/i.test(name);
+    const choices = (customProgram ? [...new Set(state.sessions.flatMap(s=>s.plan.map(m=>m.name)))].filter(name=>isJump(name)===isJump(originalName)) : Object.keys(library)).filter(name=>name!==originalName);
     const preferred = choices.find(name=>!s.plan.some(m=>m.name===name));
     const getAffected = (scope, replacement) => sorted(state.sessions.filter(candidate =>
-      candidate.status==='Planned' && candidate.date>=demoToday &&
+      candidate.status==='Planned' && (customProgram || candidate.date>=demoToday) &&
       (candidate.id===s.id || scope==='future' && byDate(candidate,s)>0) &&
       candidate.plan.some(m=>m.name===originalName) && !candidate.plan.some(m=>m.name===replacement)
     ));
@@ -408,8 +429,8 @@ export function startTrainingJournal() {
   }
 
   function resetDemo() {
-    formDialog('Reset this demo?', '<p>This restores the sample program and removes your demo edits from this browser.</p>', 'Reset demo', () => {
-      state = initialState();
+    formDialog(customProgram ? 'Reset this plan?' : 'Reset this demo?', customProgram ? '<p>This deletes all recorded results and date or movement edits in this plan. Export a backup from Your data first if you want to keep them.</p>' : '<p>This restores the sample program and removes your demo edits from this browser.</p>', customProgram ? 'Reset plan' : 'Reset demo', () => {
+      state = customProgram ? buildGoalPlan(customProgram) : initialState();
       storageLocked = false;
       query = '';
       dialog.close();
@@ -435,7 +456,7 @@ export function startTrainingJournal() {
       main.querySelector('h2')?.focus();
       return;
     }
-    if (s.status==='Planned' && s.date>=demoToday) {
+    if (s.status==='Planned' && (customProgram || s.date>=demoToday)) {
       if (action==='move') moveSession(s);
       if (action==='swap') swapMovement(s,s.plan.find(m=>m.id===button.dataset.plan));
       return;
@@ -482,12 +503,12 @@ export function startTrainingJournal() {
         formDialog('Finish this workout?', '<p>Some entries are still unmarked. You can finish now or go back and mark those sets as done. Unmarked entries stay available in Edit recorded results.</p>', 'Finish workout', () => {
           dialog.close();
           s.status = 'Completed';
-          changeSession('#session/'+s.id,'Workout saved to demo history.');
+          changeSession('#session/'+s.id,customProgram ? 'Workout saved to history.' : 'Workout saved to demo history.');
         });
         return;
       }
       s.status = 'Completed';
-      changeSession('#session/'+s.id,view==='edit'?'Corrections saved.':'Workout saved to demo history.');
+      changeSession('#session/'+s.id,view==='edit'?'Corrections saved.':customProgram?'Workout saved to history.':'Workout saved to demo history.');
     }
   }, {signal:listeners.signal});
 

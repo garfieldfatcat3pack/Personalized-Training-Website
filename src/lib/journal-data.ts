@@ -32,8 +32,21 @@ const session = z.object({
   }).strict()),
 }).strict().refine(value => new Set(value.plan.map(m => m.id)).size === value.plan.length && new Set(value.log.map(m => m.id)).size === value.log.length, "Duplicate movement identifiers");
 
-export const journalSchema = z.object({ version: z.literal(1), sessions: z.array(session).length(72) }).strict()
-  .refine(value => new Set(value.sessions.map(s => s.id)).size === 72, "Duplicate session identifiers");
+export const programSchema = z.object({
+  goal: z.enum(["recomp", "bench", "powerlifting", "athletic"]),
+  weeks: z.union([z.literal(12), z.literal(18), z.literal(24)]),
+  days: z.union([z.literal(3), z.literal(4)]),
+  equipment: z.enum(["gym", "dumbbells"]),
+  readiness: z.enum(["consistent", "returning"]),
+  startDate: date,
+}).strict().refine(value => !["bench", "powerlifting"].includes(value.goal) || value.equipment === "gym", "Barbell goals require gym equipment");
+export type Program = z.infer<typeof programSchema>;
+export const journalSchema = z.object({ version: z.literal(1), sessions: z.array(session).min(1).max(96), program: programSchema.optional() }).strict()
+  .refine(value => new Set(value.sessions.map(s => s.id)).size === value.sessions.length, "Duplicate session identifiers")
+  .refine(value => value.program
+    ? value.sessions.length === value.program.weeks * value.program.days &&
+      Array.from({ length: value.program.weeks }, (_, i) => i + 1).every(week => value.sessions.filter(s => s.week === week).length === value.program?.days)
+    : value.sessions.length === 72, "Sessions must match the program");
 export const acceptanceSchema = z.object({ acceptedAt: timestamp, termsVersion: z.string().min(1).max(80) }).strict();
 export type Acceptance = z.infer<typeof acceptanceSchema>;
 

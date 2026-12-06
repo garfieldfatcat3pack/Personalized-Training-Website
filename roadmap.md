@@ -50,3 +50,9 @@
 - [x] Include Your data Lucide icons in credits; confirm their displayed use.
 - [ ] Complete owner facts, imported-code rights and operational legal processes (blocked by owner/lawyer).
 - [ ] Verify published hosting cookies/analytics and broader assistive-technology behavior (blocked by unpublished hosting and external manual testing).
+
+# Goal picker and matching plans
+- [x] Add a private goal/schedule quiz and complete goal-specific 12-, 18- and 24-week workouts.
+- [x] Connect new plans to the existing journal and backups without overwriting saved records.
+- [x] Verify goal matching, acceptance, real workout save/readback and mobile/desktop accessibility.
+- [ ] Obtain qualified coach review of presets before promoting them as coaching (blocked by external review).

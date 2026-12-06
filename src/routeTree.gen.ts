@@ -15,6 +15,7 @@ import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CookiesRouteImport } from './routes/cookies'
 import { Route as HealthDataPrivacyRouteImport } from './routes/health-data-privacy'
 import { Route as LogRouteImport } from './routes/log'
+import { Route as PlanRouteImport } from './routes/plan'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RefundsRouteImport } from './routes/refunds'
 import { Route as TermsRouteImport } from './routes/terms'
@@ -50,6 +51,11 @@ const LogRoute = LogRouteImport.update({
   path: '/log',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PlanRoute = PlanRouteImport.update({
+  id: '/plan',
+  path: '/plan',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
@@ -78,6 +84,7 @@ export interface FileRoutesByFullPath {
   '/cookies': typeof CookiesRoute
   '/health-data-privacy': typeof HealthDataPrivacyRoute
   '/log': typeof LogRoute
+  '/plan': typeof PlanRoute
   '/privacy': typeof PrivacyRoute
   '/refunds': typeof RefundsRoute
   '/terms': typeof TermsRoute
@@ -90,6 +97,7 @@ export interface FileRoutesByTo {
   '/cookies': typeof CookiesRoute
   '/health-data-privacy': typeof HealthDataPrivacyRoute
   '/log': typeof LogRoute
+  '/plan': typeof PlanRoute
   '/privacy': typeof PrivacyRoute
   '/refunds': typeof RefundsRoute
   '/terms': typeof TermsRoute
@@ -103,6 +111,7 @@ export interface FileRoutesById {
   '/cookies': typeof CookiesRoute
   '/health-data-privacy': typeof HealthDataPrivacyRoute
   '/log': typeof LogRoute
+  '/plan': typeof PlanRoute
   '/privacy': typeof PrivacyRoute
   '/refunds': typeof RefundsRoute
   '/terms': typeof TermsRoute
@@ -117,6 +126,7 @@ export interface FileRouteTypes {
     | '/cookies'
     | '/health-data-privacy'
     | '/log'
+    | '/plan'
     | '/privacy'
     | '/refunds'
     | '/terms'
@@ -129,6 +139,7 @@ export interface FileRouteTypes {
     | '/cookies'
     | '/health-data-privacy'
     | '/log'
+    | '/plan'
     | '/privacy'
     | '/refunds'
     | '/terms'
@@ -141,6 +152,7 @@ export interface FileRouteTypes {
     | '/cookies'
     | '/health-data-privacy'
     | '/log'
+    | '/plan'
     | '/privacy'
     | '/refunds'
     | '/terms'
@@ -154,6 +166,7 @@ export interface RootRouteChildren {
   CookiesRoute: typeof CookiesRoute
   HealthDataPrivacyRoute: typeof HealthDataPrivacyRoute
   LogRoute: typeof LogRoute
+  PlanRoute: typeof PlanRoute
   PrivacyRoute: typeof PrivacyRoute
   RefundsRoute: typeof RefundsRoute
   TermsRoute: typeof TermsRoute
@@ -204,6 +217,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LogRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/plan': {
+      id: '/plan'
+      path: '/plan'
+      fullPath: '/plan'
+      preLoaderRoute: typeof PlanRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/privacy': {
       id: '/privacy'
       path: '/privacy'
@@ -242,6 +262,7 @@ const rootRouteChildren: RootRouteChildren = {
   CookiesRoute: CookiesRoute,
   HealthDataPrivacyRoute: HealthDataPrivacyRoute,
   LogRoute: LogRoute,
+  PlanRoute: PlanRoute,
   PrivacyRoute: PrivacyRoute,
   RefundsRoute: RefundsRoute,
   TermsRoute: TermsRoute,
