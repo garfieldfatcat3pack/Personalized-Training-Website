@@ -50,3 +50,5 @@ use the editor.
 - Goal plans use optional program metadata within the existing journal key and schema; legacy metadata-free journals remain unchanged and new plans never overwrite any existing journal.
 - Generate goal presets with browser-safe pure functions and keep quiz answers out of URLs, requests and diagnostics; this keeps sensitive choices local and testable.
 - Derive goal-plan calendars, block counts and backup validation from program metadata while retaining the imported demo path; this supports variable durations without changing legacy records.
+
+- Record tab exercises use fixed IDs from exercise-catalog and custom names in their own browser key; this keeps the journal format and backups unchanged until saving recorded sets is built.

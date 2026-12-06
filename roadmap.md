@@ -56,3 +56,11 @@
 - [x] Connect new plans to the existing journal and backups without overwriting saved records.
 - [x] Verify goal matching, acceptance, real workout save/readback and mobile/desktop accessibility.
 - [ ] Obtain qualified coach review of presets before promoting them as coaching (blocked by external review).
+
+# Record your workout
+- [x] Add the Record tab and exercise picker (no filming, no changes to saved workouts).
+- [ ] Camera preview (waits on owner decision: where video is processed).
+- [ ] Stick figure and rep count estimate.
+- [ ] Bar path view for supported lifts.
+- [ ] Save a recorded set into workout history and backups.
+- [ ] Privacy/health-data page updates and coach/lawyer review.
