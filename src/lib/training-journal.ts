@@ -3,7 +3,7 @@
 // Ported unchanged from the original Training Journal demo (vanilla JS, hash navigation).
 import { hasCurrentAcceptance, journalSchema } from './journal-data';
 import { buildGoalPlan, GOALS, phaseFor } from './goal-plan';
-import { addCustomExercise, findExercise, readCustomExercises, searchExercises } from './exercise-catalog';
+import { mountRecordExercisePicker } from '../components/record-exercise-picker';
 export function startTrainingJournal() {
   if (!hasCurrentAcceptance(localStorage)) return () => {};
   const listeners = new AbortController();
@@ -246,24 +246,9 @@ export function startTrainingJournal() {
       <p class="muted aside-label">Mark each completed set as done. Your entries save as you type.</p></div>`;
   }
 
-  let recordQuery = '';
-  let recordChoice = null;
-  function recordList() {
-    const items = searchExercises(recordQuery, readCustomExercises(localStorage));
-    return items.length ? `<ul class="record-list">${items.map(e => `<li><button type="button" class="secondary" data-record-pick="${esc(e.name)}" aria-pressed="${recordChoice?.name===e.name}">${esc(e.name)}${e.barPath?' <small>Bar path</small>':''}</button></li>`).join('')}</ul>` : '<p class="muted">No matching exercise. Add it as a custom exercise below.</p>';
-  }
+  let unmountRecorder;
   function record() {
-    const chosen = recordChoice ? `<p><strong>Selected:</strong> ${esc(recordChoice.name)}${recordChoice.barPath?' · bar path review planned for this lift':''}</p>` : '<p class="muted">No exercise selected yet.</p>';
-    return head('RECORD YOUR WORKOUT','Record a set','Choose an exercise to film. Filming, stick figure and rep counting are not available yet.') +
-      `<section class="stack section-gap" aria-labelledby="pick-title"><h2 id="pick-title">Choose an exercise</h2>
-      <label for="record-search">Search exercises</label><input id="record-search" type="search" autocomplete="off" value="${esc(recordQuery)}">
-      <div id="record-results">${recordList()}</div>
-      <form id="record-custom" class="stack"><label for="record-custom-name">Or add your own exercise</label>
-      <input id="record-custom-name" maxlength="80" autocomplete="off"><p class="field-error" id="record-custom-error" role="alert"></p>
-      <button type="submit" class="secondary">Add custom exercise</button></form>
-      <div id="record-choice" role="status">${chosen}</div>
-      <button type="button" class="primary" disabled>Start camera — coming next</button>
-      <p class="muted aside-label">When filming arrives, rep counts and bar paths will be estimates and a training aid, not medical or safety advice.</p></section>`;
+    return head('RECORD YOUR WORKOUT','Record a set') + '<div id="record-picker-root"></div>';
   }
   function route() {
     const [view,id,weekId] = location.hash.substring(1).split('/');
@@ -272,6 +257,8 @@ export function startTrainingJournal() {
     return {view,id,block,historyWeek:block && blockOf(week)===block ? week : 0,s:state.sessions.find(s=>s.id===id)};
   }
   function render(focus = false) {
+    unmountRecorder?.();
+    unmountRecorder = undefined;
     const {view,id,block,historyWeek,s} = route();
     const selected = view==='record' ? 'record' : view==='history' || s?.status==='Completed' ? 'history' : view==='program' || s?.status==='Planned' ? 'program' : 'today';
     nav.innerHTML = [['today','Today'],[customProgram?'program/1':'program/2','Program'],['history','History'],['record','Record']].map(([href,label])=>`<a href="#${href}" ${href.split('/')[0]===selected?'aria-current="page"':''}>${label}</a>`).join('');
@@ -280,6 +267,10 @@ export function startTrainingJournal() {
     else if (view==='history') main.innerHTML = history(block,historyWeek);
     else if (view==='record') main.innerHTML = record();
     else main.innerHTML = today();
+    if (view === 'record') {
+      const root = main.querySelector('#record-picker-root');
+      if (root) unmountRecorder = mountRecordExercisePicker(root, state.sessions.filter(s => s.date === demoToday).flatMap(s => s.plan.map(m => m.name)));
+    }
     const title = main.querySelector('h1')?.textContent || 'My log';
     document.title = `Training Journal · ${title}`;
     if (view === 'history') announceHistory(historySessions(block,historyWeek));
@@ -460,14 +451,6 @@ export function startTrainingJournal() {
   }
 
   main.addEventListener('click', event => {
-    const pick = event.target.closest('[data-record-pick]');
-    if (pick) {
-      const name = pick.dataset.recordPick;
-      recordChoice = findExercise(name) || {name, barPath:false};
-      main.querySelectorAll('[data-record-pick]').forEach(b => b.setAttribute('aria-pressed', String(b === pick)));
-      main.querySelector('#record-choice').innerHTML = `<p><strong>Selected:</strong> ${esc(name)}${recordChoice.barPath?' · bar path review planned for this lift':''}</p>`;
-      return;
-    }
     const button = event.target.closest('[data-action]');
     if (!button) return;
     const action = button.dataset.action;
@@ -569,31 +552,6 @@ export function startTrainingJournal() {
     }
     save();
   }, {signal:listeners.signal});
-  main.addEventListener('input', event => {
-    if (event.target.id !== 'record-search') return;
-    recordQuery = event.target.value;
-    main.querySelector('#record-results').innerHTML = recordList();
-  }, {signal:listeners.signal});
-  main.addEventListener('submit', event => {
-    if (event.target.id !== 'record-custom') return;
-    event.preventDefault();
-    const input = main.querySelector('#record-custom-name');
-    const error = main.querySelector('#record-custom-error');
-    try {
-      if (!hasCurrentAcceptance(localStorage)) throw new Error('Accept the current notice before saving.');
-      addCustomExercise(localStorage, input.value);
-      const name = input.value.trim().replace(/\s+/g,' ');
-      recordChoice = findExercise(name) || {name, barPath:false};
-      input.value = ''; input.removeAttribute('aria-invalid'); error.textContent = '';
-      recordQuery = '';
-      render();
-      tell('Exercise added and selected.');
-    } catch (e) {
-      input.setAttribute('aria-invalid','true');
-      error.textContent = 'Enter an exercise name of 1 to 80 characters.';
-      input.focus();
-    }
-  }, {signal:listeners.signal});
   main.addEventListener('change', event => {
     if (event.target.id==='history-block') location.hash = '#history/' + event.target.value;
     if (event.target.id==='history-week') location.hash = '#history/' + route().block + '/' + event.target.value;
@@ -607,6 +565,7 @@ export function startTrainingJournal() {
   if (!hasExistingData && !storageLocked) save(); else paintStorage();
   render();
   return () => {
+    unmountRecorder?.();
     listeners.abort();
     clearTimeout(noticeTimer);
     clearTimeout(searchTimer);

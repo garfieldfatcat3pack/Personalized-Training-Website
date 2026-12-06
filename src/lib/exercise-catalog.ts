@@ -1,8 +1,10 @@
 // Fixed exercise IDs for the Record tab; existing journal records keep matching by name.
 export type CatalogExercise = { id: string; name: string; barPath: boolean };
 export const CUSTOM_EXERCISES_KEY = "training-journal-custom-exercises-v1";
+export const RECORDER_EXERCISES_KEY = "training-journal-recorder-exercises-v1";
 
 const NAMES: Array<[string, boolean]> = [
+  ["Push-up", false], ["Barbell row", true], ["Dumbbell flat press", false], ["Dumbbell curl", false], ["Barbell curl", false],
   ["Back squat", true], ["Front squat", true], ["Paused back squat", true], ["Goblet squat", false],
   ["Bench press", true], ["Paused bench press", true], ["Dumbbell floor press", false], ["Dumbbell incline press", false],
   ["Deadlift", true], ["Romanian deadlift", true], ["Clean deadlift", true], ["Dumbbell Romanian deadlift", false],
@@ -15,15 +17,23 @@ const NAMES: Array<[string, boolean]> = [
 export const slug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 export const EXERCISES: CatalogExercise[] = NAMES.map(([name, barPath]) => ({ id: slug(name), name, barPath }));
 
+// Aliases preserve the IDs and names already used by plans and saved journals.
+export const EXERCISE_ALIASES: Record<string, string[]> = {
+  "push-up": ["push-ups"], "bench-press": ["Barbell bench press"],
+  "deadlift": ["Conventional deadlift"], "single-arm-dumbbell-row": ["One-arm dumbbell row"],
+  "dumbbell-flat-press": ["Flat dumbbell press"], "dumbbell-incline-press": ["Incline dumbbell press"],
+  "dumbbell-curl": ["Curls", "Biceps curl"],
+};
+
 export function findExercise(name: string): CatalogExercise | undefined {
   const wanted = name.trim().toLowerCase();
-  return EXERCISES.find(e => e.name.toLowerCase() === wanted);
+  return EXERCISES.find(e => e.name.toLowerCase() === wanted || EXERCISE_ALIASES[e.id]?.some(alias => alias.toLowerCase() === wanted));
 }
 
 export function searchExercises(query: string, custom: string[] = []): CatalogExercise[] {
   const q = query.trim().toLowerCase();
   const all = [...EXERCISES, ...custom.filter(n => !findExercise(n)).map(name => ({ id: `custom-${slug(name)}`, name, barPath: false }))];
-  return q ? all.filter(e => e.name.toLowerCase().includes(q)) : all;
+  return q ? all.filter(e => [e.name, ...(EXERCISE_ALIASES[e.id] ?? [])].some(name => name.toLowerCase().includes(q))) : all;
 }
 
 export function validCustomName(name: string): string | null {

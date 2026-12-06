@@ -550,7 +550,17 @@ h1 { font-size: 3rem; }
 }
 
 /* Record tab exercise picker */
-.record-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); max-height: 360px; overflow-y: auto; }
-.record-list button { width: 100%; min-height: 44px; text-align: left; display: flex; justify-content: space-between; gap: 8px; }
-.record-list button[aria-pressed="true"] { outline: 3px solid currentColor; outline-offset: -3px; font-weight: 700; }
-.record-list small { font-weight: 400; opacity: .85; }
+.record-list { list-style: none; margin: 0; padding: 4px; display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); max-height: 360px; overflow-y: auto; }
+.record-item { display: flex; align-items: stretch; gap: 6px; min-width: 0; }
+.record-picker button { min-height: 44px; height: auto; white-space: normal; letter-spacing: 0; }
+.record-item .record-pick { flex: 1; min-width: 0; text-align: left; display: flex; justify-content: space-between; gap: 8px; }
+.record-item > button:last-child { flex-shrink: 0; width: 44px; padding: 8px; }
+.record-picker button[aria-pressed="true"] { outline: 2px solid var(--focus); outline-offset: -2px; }
+.record-list small { display: block; font-weight: 400; color: var(--muted); }
+.record-item-name { flex: 1; align-self: center; overflow-wrap: anywhere; }
+.record-details, .record-add, .record-camera { border-top: 1px solid var(--border); padding-top: 24px; }
+.record-picker > .error:empty { display: none; }
+.record-picker .actions { flex-wrap: wrap; }
+.record-picker input, .record-picker select { width: 100%; }
+.record-picker .record-add > button { justify-self: start; }
+.record-camera > button { justify-self: start; }

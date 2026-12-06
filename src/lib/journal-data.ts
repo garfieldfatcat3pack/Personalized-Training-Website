@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { CUSTOM_EXERCISES_KEY, RECORDER_EXERCISES_KEY } from "./exercise-catalog";
 
 export const JOURNAL_KEY = "training-program-demo-browser-v1";
 export const ACCEPTANCE_KEY = "training-journal-notice-acceptance-v1";
@@ -99,5 +100,5 @@ export function replaceJournal(storage: Pick<Storage, "getItem" | "setItem">, va
 }
 
 export function deleteJournalData(storage: Pick<Storage, "removeItem">): void {
-  JOURNAL_KEYS.forEach(key => storage.removeItem(key));
+  [...JOURNAL_KEYS, CUSTOM_EXERCISES_KEY, RECORDER_EXERCISES_KEY].forEach(key => storage.removeItem(key));
 }

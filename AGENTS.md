@@ -51,4 +51,6 @@ use the editor.
 - Generate goal presets with browser-safe pure functions and keep quiz answers out of URLs, requests and diagnostics; this keeps sensitive choices local and testable.
 - Derive goal-plan calendars, block counts and backup validation from program metadata while retaining the imported demo path; this supports variable durations without changing legacy records.
 
-- Record tab exercises use fixed IDs from exercise-catalog and custom names in their own browser key; this keeps the journal format and backups unchanged until saving recorded sets is built.
+- Mount the React Record picker only in the journal's Record view and unmount it on navigation; this isolates future camera work from legacy workout handlers and reuses the shared Button.
+- Recorder preferences use stable exercise IDs and a separate versioned browser key, reading legacy custom names without rewriting them; renaming/hiding never alters historical workouts or backup format.
+- Recorder vision stays unloaded until explicitly started in later steps: on-device MediaPipe body landmarks feed movement counters, while plate tracking is separate; this prevents idle camera access and conflating body joints with bar path.

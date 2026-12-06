@@ -55,7 +55,7 @@ function YourData() {
         {message && <p role="status">{message}</p>}
         <section className="data-section" aria-labelledby="export-title">
           <h2 id="export-title">Back up your journal</h2>
-          <p>The JSON file includes all journal records and the notice acceptance saved in this browser.</p>
+          <p>The JSON file includes all journal records and the notice acceptance saved in this browser. Record-tab custom exercises, favorites, hidden exercises, names and rep counting profiles are not included in this backup yet.</p>
           <Button variant="journalOutline" disabled={!hasData && !accepted} onClick={() => {
             setError(""); setMessage("");
             try { const now = new Date(); downloadBackup(createBackup(localStorage, now), `training-journal-backup-${now.toISOString().slice(0, 10)}.json`); }
@@ -79,14 +79,14 @@ function YourData() {
         </section>
         <section className="data-section" aria-labelledby="delete-title">
           <h2 id="delete-title">Delete from this device</h2>
-          <p>This removes the journal and notice acceptance from this browser only. It does not delete backup files or records in another browser or device.</p>
+          <p>This removes the journal, notice acceptance, custom exercises and Record-tab choices from this browser only. It does not delete backup files or records in another browser or device.</p>
           <Button className="data-delete" variant="journalOutline" onClick={() => { setError(""); setConfirmation("delete"); }}><Trash2 aria-hidden="true" /> Delete all my data on this device</Button>
         </section>
         <section className="data-section" aria-labelledby="acceptance-title"><h2 id="acceptance-title">Notice acceptance</h2><p>{acceptanceText}</p></section>
       </main>
       <dialog className="data-dialog" ref={dialog} aria-labelledby="data-confirm-title" aria-describedby="data-confirm-description" onCancel={() => { setConfirmation(null); setPending(null); }}>
         <h2 id="data-confirm-title">{confirmation === "import" ? "Replace your existing journal?" : "Delete all journal data?"}</h2>
-        <p id="data-confirm-description">{confirmation === "import" ? `The backup ${pending?.name ?? ""} will replace all journal records in this browser. Export a backup first if you want to keep the current records.` : "Your training records and notice acceptance will be permanently removed from this browser. Export a backup first if you want to keep them."}</p>
+        <p id="data-confirm-description">{confirmation === "import" ? `The backup ${pending?.name ?? ""} will replace all journal records in this browser. Export a backup first if you want to keep the current records.` : "Your training records, notice acceptance, custom exercises and Record-tab choices will be permanently removed from this browser. Export a backup first for your workouts; exercise choices are not included in backups yet."}</p>
         <div className="actions">
           <Button autoFocus variant="journalOutline" onClick={() => { setConfirmation(null); setPending(null); }}>Cancel</Button>
           <Button variant="journal" onClick={() => {

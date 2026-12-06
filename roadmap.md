@@ -59,8 +59,9 @@
 
 # Record your workout
 - [x] Add the Record tab and exercise picker (no filming, no changes to saved workouts).
-- [ ] Camera preview (waits on owner decision: where video is processed).
-- [ ] Stick figure and rep count estimate.
+- [x] Complete exercise preferences, requested starter lifts, ranking and persistence; verify existing history.
+- [ ] Step 3: camera preview and recording, on device only.
+- [ ] Step 4: MediaPipe 33-landmark overlay and movement-profile rep estimates, on device only.
 - [ ] Bar path view for supported lifts.
 - [ ] Save a recorded set into workout history and backups.
 - [ ] Privacy/health-data page updates and coach/lawyer review.

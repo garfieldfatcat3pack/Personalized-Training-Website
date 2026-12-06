@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ACCEPTANCE_KEY, JOURNAL_KEY, TERMS_VERSION, acceptNotice, createBackup, deleteJournalData, hasCurrentAcceptance, journalSchema, replaceJournal, validateBackup } from "../lib/journal-data";
 import { startTrainingJournal } from "../lib/training-journal";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { CUSTOM_EXERCISES_KEY, RECORDER_EXERCISES_KEY } from "../lib/exercise-catalog";
 
 function journal() {
   return { version: 1, sessions: Array.from({ length: 72 }, (_, index) => ({
@@ -106,6 +107,13 @@ describe("Local backup controls", () => {
     expect(localStorage.getItem(JOURNAL_KEY)).toBeNull();
     expect(localStorage.getItem(ACCEPTANCE_KEY)).toBeNull();
     expect(localStorage.getItem("unrelated")).toBe("keep");
+  });
+  it("deletes custom exercises and recorder choices with all journal data", () => {
+    localStorage.setItem(CUSTOM_EXERCISES_KEY, '["Paused bench"]');
+    localStorage.setItem(RECORDER_EXERCISES_KEY, '{"favorite":"Paused bench"}');
+    deleteJournalData(localStorage);
+    expect(localStorage.getItem(CUSTOM_EXERCISES_KEY)).toBeNull();
+    expect(localStorage.getItem(RECORDER_EXERCISES_KEY)).toBeNull();
   });
 });
 
