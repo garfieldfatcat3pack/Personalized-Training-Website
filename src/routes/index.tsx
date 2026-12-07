@@ -31,19 +31,13 @@ function Index() {
     if (!section || !list) return;
     const items = Array.from(list.children);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const desktop = window.matchMedia("(min-width: 768px)");
     const observer = new IntersectionObserver(entries => {
-      if (desktop.matches && !reduced.matches) return;
       entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add("is-visible"); });
     }, { threshold: 0.6 });
     items.forEach(item => observer.observe(item));
     const reveal = () => {
       if (reduced.matches) {
         items.forEach(item => item.classList.add("is-visible"));
-      } else if (desktop.matches) {
-        const travel = Math.max(1, section.offsetHeight - window.innerHeight * 0.82);
-        const progress = Math.max(0, -section.getBoundingClientRect().top / travel);
-        items.forEach((item, index) => item.classList.toggle("is-visible", progress >= 0.08 + index * 0.38));
       } else {
         items.forEach(item => {
           const rect = item.getBoundingClientRect();
