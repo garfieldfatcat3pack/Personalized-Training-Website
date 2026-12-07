@@ -93,6 +93,25 @@ function Index() {
             </div>
           </div>
         </section>
+        <section className="landing-plan-summary" aria-labelledby="plan-summary-title">
+          <div className="landing-plan-summary-inner">
+            <p className="landing-eyebrow">Your goal. Your schedule.</p>
+            <h2 id="plan-summary-title">A training plan with a clear starting point.</h2>
+            <p className="landing-plan-summary-lead">Choose body recomposition, a stronger bench, powerlifting or athletic power. Match a preset to your available equipment, training days and preferred plan length, then keep track of the work in your journal.</p>
+            <ul className="landing-plan-summary-facts">
+              <li><strong>Choose your focus</strong><p>Start with workouts matched to the goal you select.</p></li>
+              <li><strong>Set your schedule</strong><p>Choose a 12-, 18- or 24-week plan with three or four training days a week.</p></li>
+              <li><strong>Keep your record</strong><p>Log sets and notes, move planned sessions and revisit completed workouts.</p></li>
+            </ul>
+            <p className="landing-plan-summary-note">These are preset training plans, not one-to-one coaching. A plan length is a schedule, not a promise of results.</p>
+            <Button asChild variant="journalOutline"><a href="#how-it-works" onClick={event => {
+              event.preventDefault();
+              const target = document.getElementById("how-it-works");
+              target?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+              target?.focus({ preventScroll: true });
+            }}>Explore how it works <ArrowRight aria-hidden="true" /></a></Button>
+          </div>
+        </section>
         <section className="landing-how" id="how-it-works" tabIndex={-1} aria-labelledby="how-title">
           <div className="landing-section-heading"><p className="landing-eyebrow">From planned to recorded</p><h2 id="how-title">How it works</h2></div>
           <div className="landing-steps">

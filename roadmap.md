@@ -1,4 +1,5 @@
 # Landing page
+- [x] Replace the empty homepage scroll runway with an original plan summary and a link to the existing How it works section; verify both widths without changing records.
 - [x] Move the journal to /log without changing training behavior or browser storage.
 - [x] Add honest landing copy, navigation and returning-user shortcut.
 - [x] Add desktop scroll reveals, mobile reveals and reduced-motion mode.
