@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
-import { ArrowRight, CalendarDays, ListFilter, NotebookPen } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ArrowDown, ArrowRight, CalendarDays, ListFilter, NotebookPen } from "lucide-react";
 import { Button } from "../components/ui/button";
+import { MovementPreview } from "../components/movement-preview";
 import { hasSavedTraining } from "../lib/journal-storage";
 import journalImage from "../assets/journal-program.png.asset.json";
 import journalMark from "../assets/journal-mark.svg.asset.json";
@@ -22,39 +23,8 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   const [returning, setReturning] = useState(false);
-  const hero = useRef<HTMLElement>(null);
-  const features = useRef<HTMLUListElement>(null);
   useEffect(() => {
     try { setReturning(hasSavedTraining(localStorage)); } catch { /* Storage can be disabled. */ }
-    const section = hero.current;
-    const list = features.current;
-    if (!section || !list) return;
-    const items = Array.from(list.children);
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const observer = new IntersectionObserver(entries => {
-      entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add("is-visible"); });
-    }, { threshold: 0.6 });
-    items.forEach(item => observer.observe(item));
-    const reveal = () => {
-      if (reduced.matches) {
-        items.forEach(item => item.classList.add("is-visible"));
-      } else {
-        items.forEach(item => {
-          const rect = item.getBoundingClientRect();
-          if (rect.top < window.innerHeight * 0.95) item.classList.add("is-visible");
-        });
-      }
-    };
-    window.addEventListener("scroll", reveal, { passive: true });
-    window.addEventListener("resize", reveal);
-    reduced.addEventListener("change", reveal);
-    reveal();
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("scroll", reveal);
-      window.removeEventListener("resize", reveal);
-      reduced.removeEventListener("change", reveal);
-    };
   }, []);
   return (
     <div className="landing">
@@ -64,7 +34,7 @@ function Index() {
         <nav aria-label="Site navigation"><Link to="/log">Open my log <ArrowRight aria-hidden="true" size={18} /></Link></nav>
       </header>
       <main className="landing-main" id="main" tabIndex={-1}>
-        <section className="landing-hero-track" ref={hero} aria-labelledby="landing-title">
+        <section className="landing-hero-track" aria-labelledby="landing-title">
           <div className="landing-hero-pin">
             <div className="landing-copy">
               <p className="landing-eyebrow">For athletes who plan their own training</p>
@@ -72,22 +42,19 @@ function Index() {
               <p className="landing-description">Move planned workouts to another date, record your sets and movement notes, and find past sessions in a searchable training history.</p>
               <div className="landing-actions">
                  <Button asChild variant="journal"><Link to="/plan">Build my training plan <ArrowRight aria-hidden="true" /></Link></Button>
-                <Button asChild variant="journalOutline"><a href="#how-it-works" onClick={event => {
-                  event.preventDefault();
-                  const target = document.getElementById("how-it-works");
-                  target?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
-                  target?.focus({ preventScroll: true });
-                }}>See how it works <span aria-hidden="true">↓</span></a></Button>
+                <MovementPreview />
               </div>
               <p className="landing-storage">Your records stay in this browser. No account needed.</p>
-              <ul className="landing-features" ref={features}>
-                <li><span>Plan</span><p>Move a session to another date. Preview movement swaps.</p></li>
-                <li><span>Track</span><p>Record sets and notes. Find completed workouts with history filters.</p></li>
-              </ul>
+               <Button asChild variant="journalOutline" className="landing-tour"><a href="#plan-summary" onClick={event => {
+                 event.preventDefault();
+                 const target = document.getElementById("plan-summary");
+                 target?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+                 target?.focus({ preventScroll: true });
+               }}>Take a tour <ArrowDown aria-hidden="true" /></a></Button>
             </div>
           </div>
         </section>
-        <section className="landing-plan-summary" aria-labelledby="plan-summary-title">
+        <section className="landing-plan-summary" id="plan-summary" tabIndex={-1} aria-labelledby="plan-summary-title">
           <div className="landing-plan-summary-inner">
             <p className="landing-eyebrow">Your goal. Your schedule.</p>
             <h2 id="plan-summary-title">A training plan with a clear starting point.</h2>
@@ -108,6 +75,10 @@ function Index() {
         </section>
         <section className="landing-how" id="how-it-works" tabIndex={-1} aria-labelledby="how-title">
           <div className="landing-section-heading"><p className="landing-eyebrow">From planned to recorded</p><h2 id="how-title">How it works</h2></div>
+          <ul className="landing-features">
+            <li className="is-visible"><span>Plan</span><p>Move a session to another date. Preview movement swaps.</p></li>
+            <li className="is-visible"><span>Track</span><p>Record sets and notes. Find completed workouts with history filters.</p></li>
+          </ul>
           <div className="landing-steps">
             <article><CalendarDays aria-hidden="true" /><span className="landing-step-number">01 / PLAN</span><h3>Make the session fit.</h3><p>Browse the existing 24-week program. Open a planned workout to move its date or preview a movement swap.</p></article>
             <article><NotebookPen aria-hidden="true" /><span className="landing-step-number">02 / RECORD</span><h3>Keep the details.</h3><p>Start a workout, enter weight and reps, mark completed sets and leave movement notes. Entries save as you type.</p></article>
