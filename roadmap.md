@@ -1,6 +1,6 @@
 # Landing page
 - [x] Separate the simulation-preview action from How it works, move Plan/Track to How it works and add a tour jump to the plan summary.
-- [ ] Animate and embed the mannequin bench/squat/deadlift preview with illustrative joint markers (waiting for storyboard approval).
+- [x] Animate and embed the mannequin bench/squat/deadlift preview with illustrative joint markers.
 - [x] Replace the empty homepage scroll runway with an original plan summary and a link to the existing How it works section; verify both widths without changing records.
 - [x] Move the journal to /log without changing training behavior or browser storage.
 - [x] Add honest landing copy, navigation and returning-user shortcut.
