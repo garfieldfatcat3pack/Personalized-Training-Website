@@ -11,7 +11,7 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "Training Journal · Plan, record and review" },
-      { name: "description", content: "Move planned workouts, record sets and notes, and search your training history. Your records stay in your own browser." },
+      { name: "description", content: "Pick a goal, match a preset plan to your equipment and training days, then move sessions, swap movements and record every set. Your records stay in your own browser." },
       { property: "og:title", content: "Training Journal · Plan, record and review" },
       { property: "og:description", content: "Move planned sessions, record sets and notes, and revisit your history in a browser-only journal." },
       { property: "og:type", content: "website" },
@@ -39,7 +39,7 @@ function Index() {
             <div className="landing-copy">
               <p className="landing-eyebrow">For athletes who plan their own training</p>
               <h1 id="landing-title">Training Journal</h1>
-              <p className="landing-description">Move planned workouts to another date, record your sets and movement notes, and find past sessions in a searchable training history.</p>
+              <p className="landing-description">A training plan that starts from your goal — build muscle and lean out, a stronger bench, bigger lifts, or more explosive speed — then fits your equipment, your training days and the weeks you have. Move a session when your week changes, swap a movement when your body needs it, and record every set as you go.</p>
               <div className="landing-actions">
                  <Button asChild variant="journal"><Link to="/plan">Build my training plan <ArrowRight aria-hidden="true" /></Link></Button>
                 <MovementPreview />
