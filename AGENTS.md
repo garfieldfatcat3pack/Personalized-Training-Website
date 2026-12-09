@@ -56,3 +56,4 @@ use the editor.
 - Recorder preferences use stable exercise IDs and a separate versioned browser key, reading legacy custom names without rewriting them; renaming/hiding never alters historical workouts or backup format.
 - Recorder vision stays unloaded until explicitly started in later steps: on-device MediaPipe body landmarks feed movement counters, while plate tracking is separate; this prevents idle camera access and conflating body joints with bar path.
 - Homepage movement previews use an isolated native dialog with clearly labelled illustrative assets, never recorder initialization; this avoids camera access, journal writes and misleading analysis claims.
+- Record camera requests video-only getUserMedia only on Enable camera, keeps clips as in-tab object URLs (revoked on discard/leave) and never stores or uploads footage; this keeps training video on device.

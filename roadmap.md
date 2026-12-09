@@ -68,3 +68,7 @@
 - [ ] Bar path view for supported lifts.
 - [ ] Save a recorded set into workout history and backups.
 - [ ] Privacy/health-data page updates and coach/lawyer review.
+
+# Record camera (Step 3)
+- [x] Enable camera, front/rear choice, cancellable 3/5/10 s countdown, MediaRecorder set with timer and End set, local clip with Retake/Discard, error/background/embedded handling, preview-only mode.
+- [ ] Real-phone testing (iOS Safari, Android Chrome) — needs a real device.

@@ -589,3 +589,17 @@ h1 { font-size: 3rem; }
 .record-picker input, .record-picker select { width: 100%; }
 .record-picker .record-add > button { justify-self: start; }
 .record-camera > button { justify-self: start; }
+.record-tip { border-left: 3px solid var(--focus); padding-left: 12px; }
+.record-facing { border: 0; padding: 0; margin: 0; display: flex; gap: 16px; flex-wrap: wrap; }
+.record-facing legend { font-weight: 600; margin-bottom: 6px; }
+.record-facing label { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+.record-stage { position: relative; background: #000; border-radius: 8px; overflow: hidden; }
+.record-video { display: block; width: 100%; max-height: 70vh; object-fit: contain; background: #000; border-radius: 8px; }
+.record-video.mirrored { transform: scaleX(-1); }
+.record-countdown { position: absolute; inset: 0; display: grid; place-items: center; font-size: clamp(4rem, 18vw, 9rem); font-weight: 700; color: #fff; background: rgb(0 0 0 / 0.45); }
+.record-rec { position: absolute; top: 10px; left: 10px; display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 6px; background: rgb(0 0 0 / 0.75); color: #fff; font-weight: 700; font-variant-numeric: tabular-nums; }
+.record-rec svg { color: #ff5a5a; }
+.record-picker .record-end { min-height: 64px; width: 100%; font-size: 1.15rem; }
+.record-mode { padding: 10px 12px; border: 1px solid var(--border); border-radius: 6px; font-weight: 600; }
+.record-problem .button { display: inline-flex; align-items: center; gap: 6px; width: fit-content; }
+@media (prefers-reduced-motion: reduce) { .record-countdown { transition: none; } }

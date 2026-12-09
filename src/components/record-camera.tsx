@@ -1,0 +1,194 @@
+import { useEffect, useRef, useState } from "react";
+import { Camera, CameraOff, Circle, ExternalLink, RotateCcw, Square, Trash2, X } from "lucide-react";
+import { Button } from "./ui/button";
+import {
+  CAMERA_MESSAGES, COUNTDOWN_OPTIONS, classifyCameraError, formatElapsed, pickRecordingFormat,
+  type CameraProblem, type RecorderSupport,
+} from "../lib/camera-recording";
+
+type Phase = "idle" | "requesting" | "preview" | "countdown" | "recording" | "review";
+type Facing = "user" | "environment";
+
+function isEmbedded() { try { return window.self !== window.top; } catch { return true; } }
+
+export function RecordCamera({ exerciseName }: { exerciseName: string }) {
+  const [phase, setPhase] = useState<Phase>("idle");
+  const [facing, setFacing] = useState<Facing>("environment");
+  const [delay, setDelay] = useState<number>(5);
+  const [remaining, setRemaining] = useState(0);
+  const [elapsed, setElapsed] = useState(0);
+  const [problem, setProblem] = useState<CameraProblem | null>(null);
+  const [notice, setNotice] = useState("");
+  const [clip, setClip] = useState<{ url: string; type: string } | null>(null);
+  const [support, setSupport] = useState<RecorderSupport>({ mode: "preview-only" });
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const chunksRef = useRef<Blob[]>([]);
+  const requestRef = useRef(0);
+  const timerRef = useRef<number | undefined>(undefined);
+  const clipRef = useRef<string | null>(null);
+  const phaseRef = useRef<Phase>("idle");
+  phaseRef.current = phase;
+  const embedded = typeof window !== "undefined" && isEmbedded();
+
+  function clearTimer() { if (timerRef.current !== undefined) { window.clearInterval(timerRef.current); timerRef.current = undefined; } }
+  function releaseCamera() {
+    requestRef.current++; // any permission arriving later is released on arrival
+    clearTimer();
+    streamRef.current?.getTracks().forEach(t => t.stop());
+    streamRef.current = null;
+    if (videoRef.current) videoRef.current.srcObject = null;
+  }
+  function revokeClip() { if (clipRef.current) URL.revokeObjectURL(clipRef.current); clipRef.current = null; setClip(null); }
+
+  async function openCamera(nextFacing: Facing) {
+    setProblem(null); setNotice("");
+    if (!window.isSecureContext) { setProblem("insecure"); return; }
+    if (!navigator.mediaDevices?.getUserMedia) { setProblem("unsupported"); return; }
+    releaseCamera();
+    const id = ++requestRef.current;
+    setPhase("requesting");
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: nextFacing } } });
+      if (id !== requestRef.current) { stream.getTracks().forEach(t => t.stop()); return; }
+      streamRef.current = stream;
+      stream.getVideoTracks().forEach(t => t.addEventListener("ended", () => {
+        if (streamRef.current === stream && phaseRef.current !== "recording") { releaseCamera(); setPhase("idle"); setProblem("busy"); }
+      }));
+      setSupport(pickRecordingFormat(typeof MediaRecorder === "undefined" ? undefined : MediaRecorder));
+      setPhase("preview");
+    } catch (error) {
+      if (id !== requestRef.current) return;
+      setPhase("idle"); setProblem(classifyCameraError(error, embedded));
+    }
+  }
+
+  // Attach the live stream once the video element is on screen.
+  useEffect(() => {
+    const v = videoRef.current;
+    if (v && streamRef.current && (phase === "preview" || phase === "countdown" || phase === "recording") && v.srcObject !== streamRef.current) {
+      v.srcObject = streamRef.current; v.play().catch(() => undefined);
+    }
+  }, [phase]);
+
+  function startCountdown() {
+    setNotice(""); setRemaining(delay); setPhase("countdown");
+    const end = Date.now() + delay * 1000;
+    clearTimer();
+    timerRef.current = window.setInterval(() => {
+      const left = Math.ceil((end - Date.now()) / 1000);
+      if (left <= 0) { clearTimer(); beginRecording(); } else setRemaining(left);
+    }, 200);
+  }
+  function cancelCountdown() { clearTimer(); setPhase("preview"); setNotice("Countdown cancelled."); }
+
+  function beginRecording() {
+    const stream = streamRef.current;
+    if (!stream || support.mode !== "record") { setPhase("preview"); return; }
+    let recorder: MediaRecorder;
+    try { recorder = support.mimeType ? new MediaRecorder(stream, { mimeType: support.mimeType }) : new MediaRecorder(stream); }
+    catch { setSupport({ mode: "preview-only" }); setPhase("preview"); return; }
+    chunksRef.current = [];
+    recorder.ondataavailable = e => { if (e.data.size) chunksRef.current.push(e.data); };
+    recorder.onstop = () => {
+      const type = recorder.mimeType || support.mimeType || "video/webm";
+      const blob = new Blob(chunksRef.current, { type });
+      chunksRef.current = []; recorderRef.current = null;
+      releaseCamera();
+      if (!blob.size) { setPhase("idle"); setNotice("No footage was captured. Enable the camera and try again, or enter reps manually."); return; }
+      revokeClip();
+      const url = URL.createObjectURL(blob); clipRef.current = url;
+      setClip({ url, type }); setPhase("review");
+    };
+    recorder.onerror = () => { setNotice("Recording stopped unexpectedly."); try { recorder.stop(); } catch { /* already stopped */ } };
+    recorderRef.current = recorder;
+    recorder.start(1000);
+    const started = Date.now(); setElapsed(0); setPhase("recording");
+    timerRef.current = window.setInterval(() => setElapsed(Date.now() - started), 250);
+  }
+  function endSet() { clearTimer(); const r = recorderRef.current; if (r && r.state !== "inactive") r.stop(); }
+
+  function discard(message: string) { revokeClip(); setPhase("idle"); setNotice(message); }
+  function retake() { revokeClip(); void openCamera(facing); }
+  function stopCamera() { releaseCamera(); setPhase("idle"); }
+  function switchCamera(next: Facing) { setFacing(next); if (phase === "preview") void openCamera(next); }
+
+  // Backgrounding: finish an active set, release an idle preview.
+  useEffect(() => {
+    const onVisibility = () => {
+      if (document.visibilityState !== "hidden") return;
+      if (phaseRef.current === "recording") { setNotice("The app went to the background, so the set ended. Review the clip below."); endSet(); }
+      else if (phaseRef.current === "countdown" || phaseRef.current === "preview" || phaseRef.current === "requesting") {
+        releaseCamera(); setPhase("idle"); setNotice("Camera turned off because the app went to the background.");
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, []);
+
+  // Leaving the tab or page: stop recording without keeping data, release tracks and clip URL.
+  useEffect(() => () => {
+    const r = recorderRef.current;
+    if (r) { r.onstop = null; r.ondataavailable = null; if (r.state !== "inactive") try { r.stop(); } catch { /* ignore */ } }
+    releaseCamera();
+    if (clipRef.current) URL.revokeObjectURL(clipRef.current);
+  }, []);
+
+  const live = phase === "preview" || phase === "countdown" || phase === "recording";
+  const showStandalone = problem === "embedded" || problem === "insecure" || (problem === "denied" && embedded);
+  const standaloneUrl = typeof window !== "undefined" ? window.location.href.replace(/^http:\/\/(?!localhost)/, "https://") : "";
+
+  return <section className="record-camera stack" aria-labelledby="camera-title">
+    <h2 id="camera-title">Film your set</h2>
+    <p className="muted">Filming: <strong>{exerciseName}</strong></p>
+    {phase === "idle" && <>
+      <p className="record-tip">Framing tip: stand the phone sideways at hip height, 2–3 m away, so your whole body and the bar stay in view.</p>
+      <fieldset className="record-facing"><legend>Camera</legend>
+        <label><input type="radio" name="facing" checked={facing === "environment"} onChange={() => switchCamera("environment")} /> Rear</label>
+        <label><input type="radio" name="facing" checked={facing === "user"} onChange={() => switchCamera("user")} /> Front</label>
+      </fieldset>
+      <Button variant="journal" onClick={() => void openCamera(facing)}><Camera />Enable camera</Button>
+      <p className="muted aside-label">Video only, no sound. Footage stays on this device and is not uploaded or saved.</p>
+    </>}
+    {phase === "requesting" && <p role="status">Waiting for camera permission…</p>}
+    {problem && <div className="record-problem stack" role="alert">
+      <p className="error">{CAMERA_MESSAGES[problem]}</p>
+      {showStandalone && <a className="button" href={standaloneUrl} target="_blank" rel="noopener noreferrer"><ExternalLink aria-hidden="true" />Open standalone page (HTTPS)</a>}
+      <a className="button" href="#today">Enter reps manually</a>
+    </div>}
+    {live && <div className="record-stage">
+      <video ref={videoRef} className={facing === "user" ? "record-video mirrored" : "record-video"} muted playsInline autoPlay aria-label="Live camera preview" />
+      {phase === "countdown" && <div className="record-countdown" aria-live="assertive">{remaining}</div>}
+      {phase === "recording" && <div className="record-rec" role="timer" aria-live="off"><Circle aria-hidden="true" fill="currentColor" />REC {formatElapsed(elapsed)}</div>}
+    </div>}
+    {phase === "preview" && <div className="stack">
+      {support.mode === "preview-only" && <p className="record-mode" role="status">Preview-only mode: live video works, but this browser cannot record it. Enter reps manually after your set.</p>}
+      <fieldset className="record-facing"><legend>Camera</legend>
+        <label><input type="radio" name="facing-live" checked={facing === "environment"} onChange={() => switchCamera("environment")} /> Rear</label>
+        <label><input type="radio" name="facing-live" checked={facing === "user"} onChange={() => switchCamera("user")} /> Front</label>
+      </fieldset>
+      <label htmlFor="record-delay">Countdown before recording</label>
+      <select id="record-delay" value={delay} onChange={e => setDelay(Number(e.target.value))}>
+        {COUNTDOWN_OPTIONS.map(s => <option key={s} value={s}>{s} seconds</option>)}
+      </select>
+      <div className="actions">
+        <Button variant="journal" disabled={support.mode !== "record"} onClick={startCountdown}><Circle />Start set</Button>
+        <Button variant="journalOutline" onClick={stopCamera}><CameraOff />Turn camera off</Button>
+        {support.mode !== "record" && <a className="button" href="#today">Enter reps manually</a>}
+      </div>
+    </div>}
+    {phase === "countdown" && <Button variant="journalOutline" onClick={cancelCountdown}><X />Cancel countdown</Button>}
+    {phase === "recording" && <Button variant="journal" className="record-end" onClick={endSet}><Square fill="currentColor" />End set</Button>}
+    {phase === "review" && clip && <div className="stack">
+      <video className="record-video" src={clip.url} controls playsInline aria-label={`Recorded set: ${exerciseName}`} />
+      <p className="muted aside-label">This clip exists only in this tab. It disappears when you discard it or leave Record.</p>
+      <div className="actions">
+        <Button variant="journal" onClick={retake}><RotateCcw />Retake</Button>
+        <Button variant="journalOutline" onClick={() => discard("Clip discarded.")}><Trash2 />Discard</Button>
+      </div>
+    </div>}
+    <p role="status" aria-live="polite">{notice}</p>
+    <p className="muted aside-label">Rep counting and bar paths are not active yet. Future estimates are a training aid, not medical or safety advice.</p>
+  </section>;
+}

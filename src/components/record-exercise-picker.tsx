@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { CameraOff, EyeOff, RotateCcw, Star, Check } from "lucide-react";
+import { EyeOff, RotateCcw, Star, Check } from "lucide-react";
 import { Button } from "./ui/button";
+import { RecordCamera } from "./record-camera";
 import { CUSTOM_EXERCISES_KEY, findExercise } from "../lib/exercise-catalog";
 import {
   RECORDER_EXERCISES_KEY, MOVEMENT_PROFILES, createRecorderExercise,
@@ -116,10 +117,7 @@ function RecordExercisePicker({ today }: { today: string[] }) {
       <Button type="submit" variant="journalOutline" disabled={!preferences}>Add custom exercise</Button>
     </form>
     <p role="status" aria-live="polite" aria-atomic="true">{status}</p>
-    <div className="record-camera stack"><Button variant="journal" disabled><CameraOff />Start camera</Button>
-      <p className="muted">Camera off. Filming and automatic counting are not available yet.</p>
-      <p className="muted aside-label">Future rep counts and bar paths are estimates, not medical or safety advice.</p>
-    </div>
+    {selected ? <RecordCamera key={selected.id} exerciseName={selected.name} /> : <p className="muted record-camera">Choose an exercise to film a set.</p>}
   </section>;
 }
 
