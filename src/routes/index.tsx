@@ -1,8 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { ArrowDown, ArrowRight, CalendarDays, ListFilter, NotebookPen } from "lucide-react";
+import { ArrowDown, ArrowRight } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { MovementPreview } from "../components/movement-preview";
+import { HowItWorksDemo } from "../components/how-it-works-demo";
 import { hasSavedTraining } from "../lib/journal-storage";
 import journalImage from "../assets/journal-program.png.asset.json";
 import journalMark from "../assets/journal-mark.svg.asset.json";
@@ -74,16 +75,20 @@ function Index() {
           </div>
         </section>
         <section className="landing-how" id="how-it-works" tabIndex={-1} aria-labelledby="how-title">
-          <div className="landing-section-heading"><p className="landing-eyebrow">From planned to recorded</p><h2 id="how-title">How it works</h2></div>
-          <ul className="landing-features">
-            <li className="is-visible"><span>Plan</span><p>Move a session to another date. Preview movement swaps.</p></li>
-            <li className="is-visible"><span>Track</span><p>Record sets and notes. Find completed workouts with history filters.</p></li>
-          </ul>
-          <div className="landing-steps">
-            <article><CalendarDays aria-hidden="true" /><span className="landing-step-number">01 / PLAN</span><h3>Make the session fit.</h3><p>Browse the existing 24-week program. Open a planned workout to move its date or preview a movement swap.</p></article>
-            <article><NotebookPen aria-hidden="true" /><span className="landing-step-number">02 / RECORD</span><h3>Keep the details.</h3><p>Start a workout, enter weight and reps, mark completed sets and leave movement notes. Entries save as you type.</p></article>
-            <article><ListFilter aria-hidden="true" /><span className="landing-step-number">03 / REVIEW</span><h3>Look back at the work.</h3><p>Search completed sessions by name or movement. Filter by block and week, then open a workout to review or correct its results.</p></article>
+          <div className="landing-section-heading"><p className="landing-eyebrow">From planned to recorded</p><h2 id="how-title">What changed since your first set?</h2>
+            <p className="landing-how-lead">Choose an exercise, film a set, and play it back.</p>
+            <div className="landing-how-actions">
+              <Button asChild variant="journal"><Link to="/log" hash="record">Record your workout <ArrowRight aria-hidden="true" /></Link></Button>
+              <Button asChild variant="journalOutline"><a href="#sample-report" onClick={event => {
+                event.preventDefault();
+                const target = document.getElementById("sample-report");
+                target?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+                target?.focus({ preventScroll: true });
+              }}>Explore a sample report</a></Button>
+              <Link className="landing-how-plan" to="/plan">Training plan</Link>
+            </div>
           </div>
+          <HowItWorksDemo />
           <figure className="landing-journal-figure"><figcaption>The journal / Sample program</figcaption><img src={journalImage.url} alt="The journal's 24-week program with training blocks, week selection and planned workout sessions." width={768} height={857} loading="lazy" /></figure>
           <div className="landing-bottom-action"><Button asChild variant="journal"><Link to="/log">Open my log <ArrowRight aria-hidden="true" /></Link></Button><p>Starts with sample workouts in the existing program.</p></div>
         </section>

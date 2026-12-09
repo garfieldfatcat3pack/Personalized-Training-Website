@@ -603,3 +603,56 @@ h1 { font-size: 3rem; }
 .record-mode { padding: 10px 12px; border: 1px solid var(--border); border-radius: 6px; font-weight: 600; }
 .record-problem .button { display: inline-flex; align-items: center; gap: 6px; width: fit-content; }
 @media (prefers-reduced-motion: reduce) { .record-countdown { transition: none; } }
+
+/* Homepage walkthrough (illustrated example). */
+.landing-how-lead { font-size: 19px; color: var(--landing-muted); margin-top: 12px; }
+.landing-how-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-top: 22px; }
+.landing-how-plan { color: var(--landing-forest); font-weight: 650; text-decoration: underline; text-underline-offset: 3px; padding: 6px 2px; }
+.walk { margin-top: 40px; }
+.walk-grid { display: grid; grid-template-columns: minmax(0,1.05fr) minmax(0,1fr); gap: 40px; align-items: start; }
+.walk-stage { position: sticky; top: 16px; background: var(--landing-page); border: 1px solid var(--landing-border); border-radius: 14px; padding: 18px; display: grid; gap: 12px; }
+.walk-stage:focus-visible, .walk-steps li:focus-visible { outline: 3px solid var(--landing-focus); outline-offset: 3px; }
+.walk-badge { display: inline-block; justify-self: start; font-size: 12px; font-weight: 700; color: var(--landing-forest); background: var(--landing-green); border-radius: 50px; padding: 4px 10px; }
+.walk-stage-title { font-size: 18px; margin: 0; }
+.walk-switch { display: flex; flex-wrap: wrap; gap: 8px; }
+.walk-switch button[aria-pressed="true"], .walk-reps button[aria-pressed="true"] { background: var(--landing-forest); color: var(--landing-paper); border-color: var(--landing-forest); }
+.walk-replay { position: relative; }
+.walk-replay svg { display: block; width: 100%; height: auto; aspect-ratio: 1; max-height: 340px; border-radius: 10px; }
+.walk-bg { fill: var(--landing-paper); }
+.walk-ref { fill: none; stroke: var(--landing-muted); stroke-width: .9; stroke-dasharray: 2.4 2; }
+.walk-obs { fill: none; stroke: var(--landing-forest); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.walk-gapdot { fill: none; stroke: oklch(0.5 0.12 40); stroke-width: .5; stroke-dasharray: .8 .6; }
+.walk-dot { fill: var(--landing-forest); stroke: var(--landing-paper); stroke-width: 1; }
+.walk-counter { position: absolute; top: 10px; right: 12px; background: var(--landing-forest); color: var(--landing-paper); border-radius: 10px; padding: 6px 12px; display: flex; align-items: baseline; gap: 6px; }
+.walk-counter strong { font-size: 24px; }
+.walk-legend { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; font-size: 14px; color: var(--landing-muted); }
+.walk-legend li { display: flex; align-items: center; gap: 8px; }
+.walk-key { display: inline-block; width: 26px; border-top: 3px solid var(--landing-forest); flex-shrink: 0; }
+.walk-key-dash { border-top: 2px dashed var(--landing-muted); }
+.walk-reps { display: flex; flex-wrap: wrap; gap: 8px; min-height: 36px; }
+.walk-caption { font-weight: 650; }
+.walk-measures { display: grid; gap: 8px; margin: 0; font-size: 14px; }
+.walk-measures div { border-top: 1px solid var(--landing-border); padding-top: 8px; }
+.walk-measures dt { font-weight: 700; }
+.walk-measures dd { margin: 2px 0 0; color: var(--landing-muted); }
+.walk-steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 56px; }
+.walk-steps li { border-top: 1px solid var(--landing-border); padding-top: 22px; display: grid; gap: 14px; justify-items: start; scroll-margin-top: 20px; }
+.walk-steps h3 { font-size: 24px; margin: 0; }
+.walk-steps p { color: var(--landing-muted); line-height: 1.7; margin: 0; }
+.walk-note { font-size: 13px; }
+.walk-graph { margin: 0; width: 100%; border: 1px solid var(--landing-border); border-radius: 10px; padding: 12px; background: var(--landing-page); }
+.walk-graph figcaption { font-size: 13px; font-weight: 650; margin-bottom: 6px; }
+.walk-graph svg { display: block; width: 100%; height: auto; }
+.walk-axis { stroke: var(--landing-border); stroke-width: .5; }
+.walk-line { fill: none; stroke: var(--landing-forest); stroke-width: 1.2; }
+.walk-pt { fill: var(--landing-paper); stroke: var(--landing-forest); stroke-width: .8; }
+.walk-pt-now { fill: var(--landing-forest); }
+.walk-val { font-size: 3.6px; fill: var(--landing-ink); font-weight: 700; }
+.walk-date { font-size: 3.2px; fill: var(--landing-muted); }
+.walk-steps .walk-takeaway { color: var(--landing-ink); font-size: 18px; font-weight: 700; }
+.walk-measures, .walk-pattern { width: 100%; }
+.walk-pattern { border-left: 3px solid var(--landing-forest); padding: 4px 0 4px 12px; display: grid; gap: 10px; justify-items: start; }
+@media (max-width: 899px) {
+  .walk-grid { grid-template-columns: 1fr; gap: 32px; }
+  .walk-stage { position: static; }
+}
