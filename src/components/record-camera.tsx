@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { Camera, CameraOff, Circle, ExternalLink, RotateCcw, Square, Trash2, X } from "lucide-react";
+import { Activity, Camera, CameraOff, Circle, ExternalLink, RotateCcw, Square, Trash2, X } from "lucide-react";
 import { Button } from "./ui/button";
+import { PoseOverlay } from "./pose-overlay";
+import { createPoseFeed } from "../lib/pose-tracking";
 import {
   CAMERA_MESSAGES, COUNTDOWN_OPTIONS, classifyCameraError, formatElapsed, pickRecordingFormat,
   type CameraProblem, type RecorderSupport,
@@ -30,10 +32,14 @@ export function RecordCamera({ exerciseName }: { exerciseName: string }) {
   const clipRef = useRef<string | null>(null);
   const phaseRef = useRef<Phase>("idle");
   phaseRef.current = phase;
+  const [tracking, setTracking] = useState(false);
+  const [trackFailed, setTrackFailed] = useState(false);
+  const feedRef = useRef(createPoseFeed());
   const embedded = typeof window !== "undefined" && isEmbedded();
 
   function clearTimer() { if (timerRef.current !== undefined) { window.clearInterval(timerRef.current); timerRef.current = undefined; } }
   function releaseCamera() {
+    setTracking(false);
     requestRef.current++; // any permission arriving later is released on arrival
     clearTimer();
     streamRef.current?.getTracks().forEach(t => t.stop());
@@ -159,10 +165,13 @@ export function RecordCamera({ exerciseName }: { exerciseName: string }) {
     </div>}
     {live && <div className="record-stage">
       <video ref={videoRef} className={facing === "user" ? "record-video mirrored" : "record-video"} muted playsInline autoPlay aria-label="Live camera preview" />
+      {tracking && <PoseOverlay video={videoRef} mirrored={facing === "user"} feed={feedRef.current} onFailed={() => { setTracking(false); setTrackFailed(true); }} />}
       {phase === "countdown" && <div className="record-countdown" aria-live="assertive">{remaining}</div>}
       {phase === "recording" && <div className="record-rec" role="timer" aria-live="off"><Circle aria-hidden="true" fill="currentColor" />REC {formatElapsed(elapsed)}</div>}
     </div>}
     {phase === "preview" && <div className="stack">
+      {trackFailed && <p className="record-mode" role="alert">Body tracking could not load on this device. The camera preview still works; enter reps manually after your set. <a href="#today">Enter reps manually</a></p>}
+      <p className="muted aside-label">Body tracking runs on this device. Video frames and joint positions are never uploaded or saved. Skeleton positions are estimates, not medical or safety advice.</p>
       {support.mode === "preview-only" && <p className="record-mode" role="status">Preview-only mode: live video works, but this browser cannot record it. Enter reps manually after your set.</p>}
       <fieldset className="record-facing"><legend>Camera</legend>
         <label><input type="radio" name="facing-live" checked={facing === "environment"} onChange={() => switchCamera("environment")} /> Rear</label>
@@ -174,6 +183,7 @@ export function RecordCamera({ exerciseName }: { exerciseName: string }) {
       </select>
       <div className="actions">
         <Button variant="journal" disabled={support.mode !== "record"} onClick={startCountdown}><Circle />Start set</Button>
+        <Button variant="journalOutline" aria-pressed={tracking} onClick={() => { setTrackFailed(false); setTracking(t => !t); }}><Activity />{tracking ? "Stop body tracking" : "Enable body tracking"}</Button>
         <Button variant="journalOutline" onClick={stopCamera}><CameraOff />Turn camera off</Button>
         {support.mode !== "record" && <a className="button" href="#today">Enter reps manually</a>}
       </div>
@@ -189,6 +199,6 @@ export function RecordCamera({ exerciseName }: { exerciseName: string }) {
       </div>
     </div>}
     <p role="status" aria-live="polite">{notice}</p>
-    <p className="muted aside-label">Rep counting and bar paths are not active yet. Future estimates are a training aid, not medical or safety advice.</p>
+    <p className="muted aside-label">Rep counting and bar paths are not active yet; body tracking only draws joints. Future estimates are a training aid, not medical or safety advice.</p>
   </section>;
 }

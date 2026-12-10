@@ -656,3 +656,6 @@ h1 { font-size: 3rem; }
   .walk-grid { grid-template-columns: 1fr; gap: 32px; }
   .walk-stage { position: static; }
 }
+.record-overlay { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.record-overlay.mirrored { transform: scaleX(-1); }
+.record-track-status { position: absolute; left: 8px; right: 8px; bottom: 8px; background: rgb(0 0 0 / .72); color: #fff; font-size: 14px; padding: 6px 10px; border-radius: 6px; }
