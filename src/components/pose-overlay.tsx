@@ -61,8 +61,8 @@ export function PoseOverlay({ video, mirrored, feed, onFailed }: Props) {
       try {
         const [{ FilesetResolver, PoseLandmarker }, loader, binary] = await Promise.all([
           import("@mediapipe/tasks-vision"),
-          import("@mediapipe/tasks-vision/wasm/vision_wasm_internal.js?url"),
-          import("@mediapipe/tasks-vision/wasm/vision_wasm_internal.wasm?url"),
+          import("@mediapipe/tasks-vision/vision_wasm_internal.js?url"),
+          import("@mediapipe/tasks-vision/vision_wasm_internal.wasm?url"),
         ]);
         void FilesetResolver;
         const fileset = { wasmLoaderPath: loader.default, wasmBinaryPath: binary.default };
