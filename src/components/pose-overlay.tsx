@@ -16,9 +16,9 @@ const STATUS_TEXT: Record<LifterStatus, string> = {
   tracking: "Tracking one lifter.",
 };
 
-type Props = { video: React.RefObject<HTMLVideoElement | null>; mirrored: boolean; feed: PoseFeed; onFailed: () => void };
+type Props = { video: React.RefObject<HTMLVideoElement | null>; mirrored: boolean; feed: PoseFeed; onFailed: () => void; nearSide?: boolean };
 
-export function PoseOverlay({ video, mirrored, feed, onFailed }: Props) {
+export function PoseOverlay({ video, mirrored, feed, onFailed, nearSide = false }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [status, setStatus] = useState<LifterStatus>("loading");
   const [setup, setSetup] = useState("");
@@ -44,18 +44,18 @@ export function PoseOverlay({ video, mirrored, feed, onFailed }: Props) {
       if (cancelled) return;
       frame = requestAnimationFrame(loop);
       const v = video.current; const now = performance.now();
-      if (lastDrawn && now - lastDrawn > STALE_MS) { clear(); lastDrawn = 0; }
+      if (lastDrawn && now - lastDrawn > STALE_MS) { clear(); lastDrawn = 0; feed.lost(); }
       if (!landmarker || !v || v.readyState < 2 || !v.videoWidth) return;
       if (now - lastRun < MIN_INTERVAL_MS || v.currentTime === lastVideoTime) return;
       lastRun = now; lastVideoTime = v.currentTime; lastTs = nextTimestamp(Math.round(now), lastTs);
       let result: { landmarks: { x: number; y: number; visibility?: number }[][] };
-      try { result = landmarker.detectForVideo(v, lastTs); } catch { return; }
+      try { result = landmarker.detectForVideo(v, lastTs); } catch { feed.lost(); clear(); return; }
       const w = v.videoWidth, h = v.videoHeight;
       const pick = selectLifter(result.landmarks.map(l => toPoseFrame(l, lastTs, w, h)), previous);
-      if (pick.status !== "tracking" || !pick.frame) { previous = pick.status === "empty" ? null : previous; clear(); lastDrawn = 0; setStatus(pick.status); setSetup(""); return; }
+      if (pick.status !== "tracking" || !pick.frame) { previous = null; feed.lost(); clear(); lastDrawn = 0; setStatus(pick.status); setSetup(""); return; }
       const missing = missingJoints(pick.frame);
       setSetup(setupMessage(missing));
-      if (missingJoints(pick.frame, REQUIRED_JOINTS).length) { previous = null; clear(); lastDrawn = 0; setStatus("missing"); return; }
+      if (!nearSide && missingJoints(pick.frame, REQUIRED_JOINTS).length) { previous = null; feed.lost(); clear(); lastDrawn = 0; setStatus("missing"); return; }
       previous = pick.center ?? null; setStatus("tracking"); draw(pick.frame); feed.push(pick.frame);
     };
     (async () => {

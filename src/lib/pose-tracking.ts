@@ -83,11 +83,14 @@ export function nextTimestamp(now: number, last: number): number { return now > 
 export function createPoseFeed(windowMs = 10_000) {
   let frames: PoseFrame[] = [];
   const listeners = new Set<(f: PoseFrame) => void>();
+  const lostListeners = new Set<() => void>();
   return {
     push(f: PoseFrame) { frames.push(f); frames = frames.filter(x => f.timestamp - x.timestamp <= windowMs); listeners.forEach(l => l(f)); },
     subscribe(l: (f: PoseFrame) => void) { listeners.add(l); return () => { listeners.delete(l); }; },
+    onLost(l: () => void) { lostListeners.add(l); return () => { lostListeners.delete(l); }; },
+    lost() { frames = []; lostListeners.forEach(l => l()); },
     frames: () => frames,
-    clear() { frames = []; listeners.clear(); },
+    clear() { frames = []; lostListeners.forEach(l => l()); },
   };
 }
 export type PoseFeed = ReturnType<typeof createPoseFeed>;

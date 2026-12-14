@@ -102,7 +102,7 @@ function RecordExercisePicker({ today }: { today: string[] }) {
         </form>
         <label htmlFor="record-profile">Rep counting profile</label>
         <select id="record-profile" value={selected.profile} onChange={event => update(selected, { profile: event.target.value as MovementProfile }, "Rep counting profile saved.")}>{profiles}</select>
-        <p className="muted aside-label">{selected.profile === "manual" ? "Manual reps selected. No automatic counter." : "Movement profile selected for a future estimated counter. No automatic counter is active."}</p>
+        <p className="muted aside-label">{selected.profile === "manual" ? "Manual reps selected. No automatic counter." : selected.profile === "push-up" ? "Standard push-up estimates are available during a filmed set with body tracking enabled." : "This movement profile has no automatic counter yet."}</p>
       </>}
     </div>
     <form className="record-add stack" noValidate onSubmit={event => {
@@ -117,7 +117,7 @@ function RecordExercisePicker({ today }: { today: string[] }) {
       <Button type="submit" variant="journalOutline" disabled={!preferences}>Add custom exercise</Button>
     </form>
     <p role="status" aria-live="polite" aria-atomic="true">{status}</p>
-    {selected ? <RecordCamera key={selected.id} exerciseName={selected.name} /> : <p className="muted record-camera">Choose an exercise to film a set.</p>}
+    {selected ? <RecordCamera key={`${selected.id}-${selected.profile}`} exerciseName={selected.name} profile={selected.profile} /> : <p className="muted record-camera">Choose an exercise to film a set.</p>}
   </section>;
 }
 

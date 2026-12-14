@@ -72,3 +72,9 @@
 # Record camera (Step 3)
 - [x] Enable camera, front/rear choice, cancellable 3/5/10 s countdown, MediaRecorder set with timer and End set, local clip with Retake/Discard, error/background/embedded handling, preview-only mode.
 - [ ] Real-phone testing (iOS Safari, Android Chrome) — needs a real device.
+
+# Standard push-up counter
+- [x] Add an independent active-set counter with top/descent/bottom/return stability and tracking-loss resets.
+- [x] Connect the pose feed, show side-view setup/count, and allow in-tab review corrections without changing history.
+- [x] Verify counter rules and recorder controls at 375px and 1280px.
+- [ ] Validate actual push-up accuracy on physical phones (blocked by unavailable physical devices).

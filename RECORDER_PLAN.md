@@ -31,6 +31,12 @@
 ## Step 6 — save confirmed sets and backups
 - User reviews/corrects reps and enters load, then chooses a session. Save confirmed numbers to the existing journal schema, preserving old records; never overwrite unrelated sessions. Include exercise choices in a versioned backup/data-control design before claiming comprehensive export/deletion. Qualified coach/lawyer review remains external.
 
+## Standard push-up estimate
+- The browser-safe counter consumes native-pixel named joints and monotonic timestamps, independent of camera/React. It starts with the actual recording, not setup or countdown; it establishes a visible near-side top, then stable descent, bottom, ascent and return.
+- Separate elbow thresholds (160° top, 145° descent, 105° bottom, 120° ascent), body-scaled shoulder-to-hand movement, a 150 ms / three-sample stability window, and planted-hand checks reject partial pulses and knee-only motion. These are provisional engineering thresholds, not validated coaching standards.
+- Missing near-side shoulder/elbow/wrist/hip/ankle, ambiguity, inference errors, stale frames or framing changes discard the incomplete cycle and require another top. Completed timestamped markers remain in tab only. Review reps can be edited; saving to history is still a separate step.
+- Actual accuracy and phone performance need physical-device trials before expanding to more counters.
+
 ## Reference review
 - Official guide: https://developers.google.com/edge/mediapipe/solutions/vision/pose_landmarker?tab=Web (browser setup, landmark definitions, timestamps, visibility/presence and drawing API).
 - Official web sample: https://google-ai-edge.github.io/mediapipe-samples-web/#/vision/pose_landmarker — future targeted camera/overlay reference, not imported into the app.
