@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import poseModel from "../assets/pose_landmarker_lite.task.asset.json";
+import poseRuntime from "../../public/wasm/mediapipe-1.3.0/vision_wasm_internal.wasm.asset.json";
 import {
   REQUIRED_JOINTS, missingJoints, nextTimestamp, selectLifter, setupMessage, toPoseFrame, visibleSegments,
   type LifterStatus, type PoseFeed, type PoseFrame,
@@ -59,13 +60,13 @@ export function PoseOverlay({ video, mirrored, feed, onFailed }: Props) {
     };
     (async () => {
       try {
-        const [{ FilesetResolver, PoseLandmarker }, loader, binary] = await Promise.all([
-          import("@mediapipe/tasks-vision"),
-          import("@mediapipe/tasks-vision/vision_wasm_internal.js?url"),
-          import("@mediapipe/tasks-vision/vision_wasm_internal.wasm?url"),
-        ]);
-        void FilesetResolver;
-        const fileset = { wasmLoaderPath: loader.default, wasmBinaryPath: binary.default };
+        const { PoseLandmarker } = await import("@mediapipe/tasks-vision");
+        if (cancelled) return;
+        // Loaded only from this mounted browser effect, never imported into SSR.
+        const fileset = {
+          wasmLoaderPath: "/wasm/mediapipe-1.3.0/vision_wasm_internal.js",
+          wasmBinaryPath: poseRuntime.url,
+        };
         const options = (delegate: "GPU" | "CPU") => ({ baseOptions: { modelAssetPath: poseModel.url, delegate }, runningMode: "VIDEO" as const, numPoses: 2, minPoseDetectionConfidence: 0.5, minPosePresenceConfidence: 0.5, minTrackingConfidence: 0.5 });
         let made;
         try { made = await PoseLandmarker.createFromOptions(fileset, options("GPU")); }
