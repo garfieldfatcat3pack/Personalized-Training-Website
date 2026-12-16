@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import { EyeOff, RotateCcw, Star, Check } from "lucide-react";
 import { Button } from "./ui/button";
 import { RecordCamera } from "./record-camera";
-import { CUSTOM_EXERCISES_KEY, findExercise } from "../lib/exercise-catalog";
+import { CUSTOM_EXERCISES_KEY, EXERCISES, findExercise } from "../lib/exercise-catalog";
 import {
   RECORDER_EXERCISES_KEY, MOVEMENT_PROFILES, createRecorderExercise,
   listRecorderExercises, rankRecorderExercises, readExercisePreferences,
@@ -20,6 +20,11 @@ const safeMessages = [
 ];
 function fixedError(error: unknown): string {
   return error instanceof Error && safeMessages.includes(error.message) ? error.message : "Exercise choices could not be saved in this browser. Nothing has been changed.";
+}
+
+// Barbell lifts offer "Tap to track bar": catalog barbell lifts, or a custom lift given a barbell movement profile.
+function isBarbell(e: RecorderExercise): boolean {
+  return e.custom ? ["bench", "squat", "deadlift", "row"].includes(e.profile) : !!EXERCISES.find(c => c.id === e.id)?.barPath;
 }
 
 function RecordExercisePicker({ today }: { today: string[] }) {
@@ -117,7 +122,7 @@ function RecordExercisePicker({ today }: { today: string[] }) {
       <Button type="submit" variant="journalOutline" disabled={!preferences}>Add custom exercise</Button>
     </form>
     <p role="status" aria-live="polite" aria-atomic="true">{status}</p>
-    {selected ? <RecordCamera key={`${selected.id}-${selected.profile}`} exerciseName={selected.name} profile={selected.profile} /> : <p className="muted record-camera">Choose an exercise to film a set.</p>}
+    {selected ? <RecordCamera key={`${selected.id}-${selected.profile}`} exerciseName={selected.name} profile={selected.profile} barbell={isBarbell(selected)} /> : <p className="muted record-camera">Choose an exercise to film a set.</p>}
   </section>;
 }
 

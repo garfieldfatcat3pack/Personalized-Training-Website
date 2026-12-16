@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { Activity, Camera, CameraOff, Circle, ExternalLink, RotateCcw, Square, Trash2, X } from "lucide-react";
+import { Activity, Camera, CameraOff, Circle, Crosshair, ExternalLink, RotateCcw, Square, Trash2, X } from "lucide-react";
 import { Button } from "./ui/button";
 import { PoseOverlay } from "./pose-overlay";
+import { BarTrackOverlay } from "./bar-track-overlay";
+import { BarTrackReplay } from "./bar-track-replay";
+import { BAR_STATE_TEXT, createTrail, type BarLockState, type TrackedPath } from "../lib/bar-tracker";
 import { createPoseFeed } from "../lib/pose-tracking";
 import { createPushUpCounter, type PushUpState } from "../lib/push-up-counter";
 import type { MovementProfile } from "../lib/recorder-exercises";
@@ -15,7 +18,7 @@ type Facing = "user" | "environment";
 
 function isEmbedded() { try { return window.self !== window.top; } catch { return true; } }
 
-export function RecordCamera({ exerciseName, profile = "manual" }: { exerciseName: string; profile?: MovementProfile }) {
+export function RecordCamera({ exerciseName, profile = "manual", barbell = false }: { exerciseName: string; profile?: MovementProfile; barbell?: boolean }) {
   const [phase, setPhase] = useState<Phase>("idle");
   const [facing, setFacing] = useState<Facing>("environment");
   const [delay, setDelay] = useState<number>(5);
@@ -42,6 +45,14 @@ export function RecordCamera({ exerciseName, profile = "manual" }: { exerciseNam
   const [reviewReps, setReviewReps] = useState("0");
   const [estimated, setEstimated] = useState(false);
   const pushUp = profile === "push-up";
+  const [barMode, setBarMode] = useState(false);
+  const [barState, setBarState] = useState<BarLockState>("none");
+  const [barReset, setBarReset] = useState(0);
+  const [barPath, setBarPath] = useState<TrackedPath | null>(null);
+  const trailRef = useRef(createTrail());
+  const recStartRef = useRef<number | null>(null);
+  const barModeRef = useRef(false);
+  barModeRef.current = barMode;
   useEffect(() => {
     const counter = counterRef.current;
     const unsubscribe = feedRef.current.subscribe(frame => {
@@ -119,6 +130,9 @@ export function RecordCamera({ exerciseName, profile = "manual" }: { exerciseNam
       const blob = new Blob(chunksRef.current, { type });
       chunksRef.current = []; recorderRef.current = null;
       setReviewReps(String(counterRef.current.snapshot().count));
+      const start = recStartRef.current; recStartRef.current = null;
+      setBarPath(barModeRef.current && start !== null ? { segments: trailRef.current.snapshot(), durationMs: Math.round(performance.now() - start), width: videoRef.current?.videoWidth ?? 0, height: videoRef.current?.videoHeight ?? 0 } : null);
+      trailRef.current.reset(); setBarState("none");
       releaseCamera();
       if (!blob.size) { setPhase("idle"); setNotice("No footage was captured. Enable the camera and try again, or enter reps manually."); return; }
       revokeClip();
@@ -128,6 +142,7 @@ export function RecordCamera({ exerciseName, profile = "manual" }: { exerciseNam
     recorder.onerror = () => { setNotice("Recording stopped unexpectedly."); try { recorder.stop(); } catch { /* already stopped */ } };
     recorderRef.current = recorder;
     recorder.start(1000);
+    trailRef.current.reset(); recStartRef.current = performance.now();
     const useCounter = pushUp && tracking;
     setEstimated(useCounter);
     counterRef.current.start(performance.now());
@@ -139,8 +154,8 @@ export function RecordCamera({ exerciseName, profile = "manual" }: { exerciseNam
   }
   function endSet() { counterRef.current.stop(); phaseRef.current = "review"; clearTimer(); const r = recorderRef.current; if (r && r.state !== "inactive") r.stop(); }
 
-  function discard(message: string) { revokeClip(); setRepState({ count: 0, phase: "acquiring", markers: [] }); setEstimated(false); setPhase("idle"); setNotice(message); }
-  function retake() { revokeClip(); setRepState({ count: 0, phase: "acquiring", markers: [] }); setEstimated(false); void openCamera(facing); }
+  function discard(message: string) { revokeClip(); setBarPath(null); setRepState({ count: 0, phase: "acquiring", markers: [] }); setEstimated(false); setPhase("idle"); setNotice(message); }
+  function retake() { revokeClip(); setBarPath(null); setRepState({ count: 0, phase: "acquiring", markers: [] }); setEstimated(false); void openCamera(facing); }
   function stopCamera() { releaseCamera(); setPhase("idle"); }
   function switchCamera(next: Facing) { setFacing(next); if (phase === "preview") void openCamera(next); }
 
@@ -197,10 +212,15 @@ export function RecordCamera({ exerciseName, profile = "manual" }: { exerciseNam
     {live && <div className="record-stage">
       <video ref={videoRef} className={facing === "user" ? "record-video mirrored" : "record-video"} muted playsInline autoPlay aria-label="Live camera preview" />
       {tracking && <PoseOverlay video={videoRef} mirrored={facing === "user"} feed={feedRef.current} nearSide={pushUp} onFailed={() => { setTracking(false); setTrackFailed(true); }} />}
+      {barbell && barMode && <BarTrackOverlay video={videoRef} mirrored={facing === "user"} trail={trailRef.current} recordStart={() => recStartRef.current} onState={setBarState} resetSignal={barReset} />}
       {phase === "countdown" && <div className="record-countdown" aria-live="assertive">{remaining}</div>}
       {phase === "recording" && <div className="record-rec" role="timer" aria-live="off"><Circle aria-hidden="true" fill="currentColor" />REC {formatElapsed(elapsed)}</div>}
     </div>}
     {phase === "recording" && pushUp && <div className="push-up-count" role="status" aria-live="polite" aria-atomic="true"><strong>{repState.count}</strong><span>estimated reps</span><p>{!estimated ? "Body tracking is off. Enter your reps at review." : repState.phase === "acquiring" ? "Waiting for a clearly visible top position." : repState.phase === "bottom" ? "Bottom reached. Return to the top." : repState.phase === "top" ? "Top position ready." : "Rep in progress."}</p></div>}
+    {live && barbell && barMode && <div className="bar-track-panel stack">
+      <p role="status" aria-live="polite"><strong>Tap to track bar:</strong> {barState === "locked" ? (phase === "recording" ? "Following the tapped point." : "Locked. Move the bar a little: the yellow dot should stay on the point you tapped. If it does not, tap again.") : BAR_STATE_TEXT[barState]}</p>
+      {phase === "preview" && <p className="muted aside-label">Film from the side with the phone standing still. You can start the set without a lock; the clip still records. Tracking runs on this device, and the points stay in this tab with the clip.</p>}
+    </div>}
     {phase === "preview" && <div className="stack">
       {trackFailed && <p className="record-mode" role="alert">Body tracking could not load on this device. The camera preview still works; enter reps manually after your set. <a href="#today">Enter reps manually</a></p>}
       <p className="muted aside-label">Body tracking runs on this device. Video frames and joint positions are never uploaded or saved. Skeleton positions are estimates, not medical or safety advice.</p>
@@ -216,6 +236,8 @@ export function RecordCamera({ exerciseName, profile = "manual" }: { exerciseNam
       <div className="actions">
         <Button variant="journal" disabled={support.mode !== "record"} onClick={startCountdown}><Circle />Start set</Button>
         <Button variant="journalOutline" aria-pressed={tracking} onClick={() => { setTrackFailed(false); setTracking(t => !t); }}><Activity />{tracking ? "Stop body tracking" : "Enable body tracking"}</Button>
+        {barbell && <Button variant="journalOutline" aria-pressed={barMode} onClick={() => { setBarState("none"); setBarMode(m => !m); }}><Crosshair />Tap to track bar</Button>}
+        {barbell && barMode && barState === "locked" && <Button variant="journalOutline" onClick={() => setBarReset(n => n + 1)}><X />Clear lock</Button>}
         <Button variant="journalOutline" onClick={stopCamera}><CameraOff />Turn camera off</Button>
         {support.mode !== "record" && <a className="button" href="#today">Enter reps manually</a>}
       </div>
@@ -223,7 +245,8 @@ export function RecordCamera({ exerciseName, profile = "manual" }: { exerciseNam
     {phase === "countdown" && <Button variant="journalOutline" onClick={cancelCountdown}><X />Cancel countdown</Button>}
     {phase === "recording" && <Button variant="journal" className="record-end" onClick={endSet}><Square fill="currentColor" />End set</Button>}
     {phase === "review" && clip && <div className="stack">
-      <video className="record-video" src={clip.url} controls playsInline aria-label={`Recorded set: ${exerciseName}`} />
+      {barPath ? <BarTrackReplay clipUrl={clip.url} label={`Recorded set: ${exerciseName}`} path={barPath} />
+        : <video className="record-video" src={clip.url} controls playsInline aria-label={`Recorded set: ${exerciseName}`} />}
       {pushUp && <div className="stack">
         <p>{estimated ? `Estimated count: ${repState.count}. Review the clip and correct it below.` : "No automatic estimate. Enter your reps below."}</p>
         <label htmlFor="review-reps">Reps for this set</label>
@@ -239,6 +262,6 @@ export function RecordCamera({ exerciseName, profile = "manual" }: { exerciseNam
       </div>
     </div>}
     <p role="status" aria-live="polite">{notice}</p>
-    <p className="muted aside-label">{pushUp ? "Standard push-up rep counts are estimates. Other variations and bar paths are not supported." : "Automatic reps for this movement and bar paths are not active yet."} Estimates are a training aid, not medical or safety advice.</p>
+    <p className="muted aside-label">{pushUp ? "Standard push-up rep counts are estimates. Other variations and bar paths are not supported." : barbell ? "Automatic reps for this movement are not active yet. Tap to track bar follows one tapped point in the camera picture; measured bar paths, distance and speed are not available." : "Automatic reps for this movement and bar paths are not active yet."} Estimates are a training aid, not medical or safety advice.</p>
   </section>;
 }

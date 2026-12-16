@@ -664,3 +664,6 @@ h1 { font-size: 3rem; }
 .push-up-count strong { display: block; font-size: 64px; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .push-up-count span { font-weight: 700; }
 .push-up-count p { margin-top: 8px; color: var(--muted); }
+.record-overlay.bar-overlay { pointer-events: auto; cursor: crosshair; touch-action: manipulation; }
+.record-overlay.bar-overlay:focus-visible { outline: 3px solid #fff; outline-offset: -4px; box-shadow: inset 0 0 0 7px #000; }
+.bar-track-panel { border-left: 3px solid var(--focus); padding-left: 12px; }
