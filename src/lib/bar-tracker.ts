@@ -77,6 +77,7 @@ export function createBarTracker() {
     /** Locks onto the patch around a tapped point (x, y in 0..1). Rejects flat areas and frame edges. */
     lock(gray: Uint8Array, w: number, h: number, x: number, y: number): { ok: true } | { ok: false; reason: LockFailure } {
       unlock();
+      if (![x, y, w, h].every(Number.isFinite) || gray.length !== w * h) return { ok: false, reason: "edge" };
       const px = Math.round(x * w), py = Math.round(y * h);
       if (!inside(px, py, w, h)) return { ok: false, reason: "edge" };
       const made = makeTemplate(readPatch(gray, w, px, py));
@@ -91,14 +92,17 @@ export function createBarTracker() {
       if (w !== W || h !== H) return lost("resized");
       const px = Math.round(cx + vx), py = Math.round(cy + vy);
       let best = -2, bx = px, by = py;
+      const candidates: { x: number; y: number; score: number }[] = [];
       for (let dy = -SEARCH; dy <= SEARCH; dy += 2) for (let dx = -SEARCH; dx <= SEARCH; dx += 2) {
         const x = px + dx, y = py + dy;
         if (!inside(x, y, w, h)) continue;
         const s = match(gray, w, x, y, tpl);
+        candidates.push({ x, y, score: s });
         if (s > best) { best = s; bx = x; by = y; }
       }
       if (best === -2) return lost("left");
-      const at = (x: number, y: number) => inside(x, y, w, h) ? match(gray, w, x, y, tpl!) : -2;
+      const currentTemplate = tpl;
+      const at = (x: number, y: number) => inside(x, y, w, h) ? match(gray, w, x, y, currentTemplate) : -2;
       for (let pass = 0; pass < 2; pass++) {
         let moved = false; const ox = bx, oy = by;
         for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
@@ -109,6 +113,7 @@ export function createBarTracker() {
       }
       if (best < MIN_SCORE) return lost(bx <= HALF + 1 || by <= HALF + 1 || bx >= w - HALF - 2 || by >= h - HALF - 2 ? "left" : "covered");
       if (bx <= HALF || by <= HALF || bx >= w - HALF - 1 || by >= h - HALF - 1) return lost("left");
+      if (candidates.some(c => Math.hypot(c.x - bx, c.y - by) > HALF && c.score >= Math.max(MIN_SCORE, best - 0.08))) return lost("drift");
       if (match(gray, w, bx, by, anchor) < MIN_ANCHOR) return lost("drift");
       const sub = (a: number, c: number, b: number) => { const d = a - 2 * c + b; return a > -2 && b > -2 && d < -1e-6 ? Math.max(-0.5, Math.min(0.5, (a - b) / (2 * d))) : 0; };
       const fx = bx + sub(at(bx - 1, by), best, at(bx + 1, by)), fy = by + sub(at(bx, by - 1), best, at(bx, by + 1));
@@ -127,12 +132,14 @@ export type BarTracker = ReturnType<typeof createBarTracker>;
 
 /** In-memory timestamped points for one set, split into segments wherever tracking was lost. */
 export function createTrail() {
-  let segments: TrackPoint[][] = []; let open: TrackPoint[] | null = null; let total = 0;
+  let segments: TrackPoint[][] = []; let open: TrackPoint[] | null = null; let total = 0; let lastT = -1;
   return {
-    reset() { segments = []; open = null; total = 0; },
+    reset() { segments = []; open = null; total = 0; lastT = -1; },
     add(p: TrackPoint) {
       if (total >= MAX_POINTS || ![p.t, p.x, p.y].every(Number.isFinite) || p.t < 0) return;
-      if (open && (open.at(-1)?.t ?? -1) >= p.t) return;
+      if (p.t <= lastT) return;
+      if (p.t - lastT > 500) open = null;
+      lastT = p.t;
       if (!open) { open = []; segments.push(open); }
       open.push({ t: p.t, x: Math.min(1, Math.max(0, p.x)), y: Math.min(1, Math.max(0, p.y)) }); total++;
     },
@@ -150,15 +157,18 @@ export function trailGaps(segments: TrackPoint[][], durationMs: number): { from:
   const real = segments.filter(s => s.length);
   if (!real.length) return durationMs > 0 ? [{ from: 0, to: durationMs }] : [];
   const gaps: { from: number; to: number }[] = [];
-  const first = real[0]![0]!.t;
+  const first = real[0]?.[0]?.t ?? 0;
   if (first > EDGE_GAP_MS) gaps.push({ from: 0, to: first });
-  for (let i = 1; i < real.length; i++) gaps.push({ from: real[i - 1]!.at(-1)!.t, to: real[i]![0]!.t });
-  const last = real.at(-1)!.at(-1)!.t;
+  for (let i = 1; i < real.length; i++) {
+    const from = real[i - 1]?.at(-1)?.t, to = real[i]?.[0]?.t;
+    if (from !== undefined && to !== undefined) gaps.push({ from, to });
+  }
+  const last = real.at(-1)?.at(-1)?.t ?? 0;
   if (durationMs - last > EDGE_GAP_MS) gaps.push({ from: last, to: durationMs });
   return gaps;
 }
 export function trackedMs(segments: TrackPoint[][]): number {
-  return segments.reduce((sum, s) => sum + (s.length ? s.at(-1)!.t - s[0]!.t : 0), 0);
+  return segments.reduce((sum, s) => sum + ((s.at(-1)?.t ?? 0) - (s[0]?.t ?? 0)), 0);
 }
 /** Position at time t, interpolated inside a segment; null while t falls in a gap. */
 export function pointAt(segments: TrackPoint[][], t: number): { x: number; y: number } | null {
@@ -166,7 +176,8 @@ export function pointAt(segments: TrackPoint[][], t: number): { x: number; y: nu
     const first = s[0], last = s.at(-1);
     if (!first || !last || t < first.t || t > last.t) continue;
     for (let i = 1; i < s.length; i++) {
-      const a = s[i - 1]!, b = s[i]!;
+      const a = s[i - 1], b = s[i];
+      if (!a || !b) continue;
       if (t <= b.t) { const k = b.t === a.t ? 0 : (t - a.t) / (b.t - a.t); return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k }; }
     }
     return { x: first.x, y: first.y };

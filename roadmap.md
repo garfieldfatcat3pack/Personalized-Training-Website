@@ -78,3 +78,9 @@
 - [x] Connect the pose feed, show side-view setup/count, and allow in-tab review corrections without changing history.
 - [x] Verify counter rules and recorder controls at 375px and 1280px.
 - [ ] Validate actual push-up accuracy on physical phones (blocked by unavailable physical devices).
+
+# Guided equipment tracking
+- [x] Add a separate local template tracker with tap lock, quality checks and segmented normalized timestamped points.
+- [x] Connect preview lock, active-set fading trail and clip replay with gaps; recording remains available without tracking.
+- [x] Verify unit tests and the full tap/record/loss/retap/replay flow at 375px and 1280px (synthetic camera stream, real recorder and tracker).
+- [ ] Validate actual equipment tracking on stationary physical phones (blocked by unavailable physical devices).

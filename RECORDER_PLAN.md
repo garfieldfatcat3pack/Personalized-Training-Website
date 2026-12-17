@@ -26,6 +26,8 @@
 - No substantial reference code copied in Step 2. If substantial MIT demo code is copied later, include its actual copyright and permission notice after inspecting LICENSE.
 
 ## Step 5 — separate plate/bar-path tracker
+- Guided image tracker implemented as "Tap to track bar": tap the near plate or sleeve, preview the yellow lock, then record timestamped normalized 2D points. Local zero-mean template matching uses a slowly updated patch plus original-patch drift check; flat, covered, out-of-frame, stale or resized frames terminate the segment. Retapping starts a new segment, and replay lists gaps and shows disconnected trails. No body landmarks feed this tracker.
+- Points and clips stay in memory in the current tab, never journal storage or uploads. Sets still record with no lock. Only image paths and elapsed seconds are shown; physical distance and speed require future calibration. Real-phone validation remains outstanding.
 - Track the visible plate in a separate tracker, not a wrist/body landmark as a proxy. Require an explicit target and camera alignment; account for occlusion and perspective. Do not claim velocity or metric travel without calibration and validation. Scope supported lifts only after testing.
 
 ## Step 6 — save confirmed sets and backups

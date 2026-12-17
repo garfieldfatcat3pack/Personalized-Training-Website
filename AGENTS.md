@@ -60,3 +60,5 @@ use the editor.
 - Record camera requests video-only getUserMedia only on Enable camera, keeps clips as in-tab object URLs (revoked on discard/leave) and never stores or uploads footage; this keeps training video on device.
 - Homepage walkthrough sample data lives in lib/sample-report with pure comparison helpers and is labelled "Interactive example"; it never reads or writes journal storage, so sample values stay out of workout history.
 - Keep push-up phase counting in a pure joint/timestamp module; active-set pose feeds and in-tab corrections never write history.
+
+- Equipment tracking uses pure helpers separate from pose; process frames only in tap mode and retain segmented replay in tab memory, avoiding uploads.

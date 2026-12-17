@@ -44,6 +44,20 @@ describe("tap to track bar tracker", () => {
     for (let x = 205; x <= 270 && r.status === "tracking"; x += 5) r = t.track(scene(x, 90), W, H);
     expect(r.status).toBe("lost");
   });
+  it("rejects competing equally good patches instead of drifting to a different target", () => {
+    const t = createBarTracker();
+    const g = new Uint8Array(W * H).fill(120);
+    const patch = new Uint8Array(21 * 21);
+    for (let i = 0; i < patch.length; i++) patch[i] = (i * 73 + i * i * 37) % 255;
+    const paint = (out: Uint8Array, cx: number, cy: number) => {
+      for (let y = 0; y < 21; y++) for (let x = 0; x < 21; x++) out[(cy - 10 + y) * W + cx - 10 + x] = patch[y * 21 + x] ?? 0;
+    };
+    paint(g, 120, 90);
+    expect(t.lock(g, W, H, 0.5, 0.5)).toEqual({ ok: true });
+    const double = new Uint8Array(W * H).fill(120);
+    paint(double, 108, 78); paint(double, 132, 102);
+    expect(t.track(double, W, H)).toEqual({ status: "lost", reason: "drift" });
+  });
   it("ends the lock when the camera picture changes shape", () => {
     const t = createBarTracker(); t.lock(scene(120, 90), W, H, 0.5, 0.5);
     expect(t.track(new Uint8Array(H * W), H, W)).toEqual({ status: "lost", reason: "resized" });
@@ -62,6 +76,13 @@ describe("tracked point trail", () => {
     expect(trackedMs(segments)).toBe(200);
     expect(pointAt(segments, 150)).toEqual({ x: 0.25, y: 0.75 });
     expect(pointAt(segments, 500)).toBeNull();
+  });
+  it("breaks the trail across stale frames instead of drawing through the gap", () => {
+    const trail = createTrail();
+    trail.add({ t: 0, x: 0.2, y: 0.5 }); trail.add({ t: 100, x: 0.3, y: 0.5 });
+    trail.add({ t: 2000, x: 0.6, y: 0.5 });
+    expect(trail.snapshot()).toHaveLength(2);
+    expect(pointAt(trail.snapshot(), 1000)).toBeNull();
   });
   it("reports the whole set as a gap when nothing was tracked", () => {
     expect(trailGaps([], 4000)).toEqual([{ from: 0, to: 4000 }]);
