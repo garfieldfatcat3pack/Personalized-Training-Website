@@ -84,3 +84,9 @@
 - [x] Connect preview lock, active-set fading trail and clip replay with gaps; recording remains available without tracking.
 - [x] Verify unit tests and the full tap/record/loss/retap/replay flow at 375px and 1280px (synthetic camera stream, real recorder and tracker).
 - [ ] Validate actual equipment tracking on stationary physical phones (blocked by unavailable physical devices).
+
+# Bench-press profile
+- [x] Add pure bench-press counting with top hold, elbow/bar signal agreement, timed reps and review stretches.
+- [x] Connect the bench profile and custom paused-bench assignments to recording and retain the raw bar trace.
+- [ ] Verify focused/full tests and recording/review at 375px and 1280px.
+- [ ] Validate actual bench accuracy on physical phones (blocked by unavailable physical devices).

@@ -113,6 +113,7 @@ export function createBenchCounter() {
     return barHold.every(p => Math.hypot((p.x - last.x) * d.w, (p.y - last.y) * d.h) <= STEADY * unit);
   };
   const tick = (t: number) => {
+    if (!Number.isFinite(t)) return;
     now = Math.max(now, t);
     if (poseBase && now - poseT > FRESH_MS) dropPose();
     if (barBase && now - barT > FRESH_MS) dropBar();
@@ -123,7 +124,8 @@ export function createBenchCounter() {
     reps.push({ rep: count, startMs: rel(c.start), bottomMs: rel(c.bottom), finishMs: rel(c.finish), source });
   };
   const complete = (from: "pose" | "bar", c: Cycle) => {
-    if (pending && pending.from !== from && pending.cycle.start < c.finish && c.start < pending.cycle.finish) {
+    if (pending && pending.from !== from && pending.cycle.start < c.finish && c.start < pending.cycle.finish
+      && Math.abs(pending.cycle.bottom - c.bottom) <= MATCH_MS && Math.abs(pending.cycle.finish - c.finish) <= MATCH_MS) {
       const bar = from === "bar" ? c : pending.cycle, other = from === "bar" ? pending.cycle : c;
       pending = null;
       addRep({ start: Math.min(bar.start, other.start), bottom: bar.bottom, finish: Math.max(bar.finish, other.finish) }, "both");
@@ -140,8 +142,10 @@ export function createBenchCounter() {
       active = true; started = timestamp; now = timestamp; count = 0; reps = []; review = []; pending = null; dims = null; scale = 0;
       poseT = -1; lastPoseTs = -1; barT = -1; disarm();
     },
-    stop() {
+    advance(timestamp: number) { if (active) tick(timestamp); return snapshot(); },
+    stop(timestamp = now) {
       if (!active) return;
+      tick(timestamp);
       if (pending) { flag(pending.cycle); pending = null; }
       closeLost(now); active = false; disarm();
     },
@@ -149,8 +153,11 @@ export function createBenchCounter() {
     snapshot,
     updatePose(frame: PoseFrame): BenchState {
       const t = frame.timestamp;
-      if (!active || t <= lastPoseTs || t < started) return snapshot();
-      lastPoseTs = t; tick(t); dims = { w: frame.width, h: frame.height };
+      if (!active || !Number.isFinite(t) || t <= lastPoseTs || t < started) return snapshot();
+      if (lastPoseTs >= 0 && t - lastPoseTs > FRESH_MS) hold = [];
+      lastPoseTs = t; tick(t);
+      if (dims && (dims.w !== frame.width || dims.h !== frame.height)) { dropPose(); dropBar(); }
+      dims = { w: frame.width, h: frame.height };
       if (!side) {
         const l = measure(frame, "left"), r = measure(frame, "right");
         side = l && (!r || l.confidence >= r.confidence) ? "left" : r ? "right" : null;
@@ -183,7 +190,7 @@ export function createBenchCounter() {
     },
     /** `sample` is the tapped point for this camera frame, or null when the lock ended. */
     updateBar(sample: BarSample | null, timestamp: number): BenchState {
-      if (!active || timestamp < started) return snapshot();
+      if (!active || !Number.isFinite(timestamp) || timestamp < started) return snapshot();
       tick(timestamp);
       if (!sample || ![sample.x, sample.y].every(Number.isFinite)) { dropBar(); return snapshot(); }
       if (timestamp <= barT) return snapshot();

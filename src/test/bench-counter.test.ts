@@ -123,3 +123,25 @@ describe("barbell bench-press counter", () => {
     expect(c.snapshot().phase).toBe("top"); expect(c.snapshot().count).toBe(0);
   });
 });
+
+it("rotation discards an incomplete cycle and marks total loss instead of mixing dimensions", () => {
+  const c = createBenchCounter(); const s = benchSim(c, 0); c.start(0);
+  s.hold(0, 700, { bar: true }); s.move(0, .45, 600, { bar: true });
+  const frame = benchFrame(s.now() + 60, .45); frame.width = 480; frame.height = 640;
+  c.updatePose(frame); expect(c.snapshot().phase).toBe("acquiring");
+  c.stop(); expect(c.snapshot().count).toBe(0); expect(c.snapshot().review.map(r => r.reason)).toEqual(["lost"]);
+});
+it("repeated timestamps, invalid timestamps and prolonged top holds cannot add reps", () => {
+  const c = createBenchCounter(); const s = benchSim(c, 0); c.start(0);
+  s.hold(0, 700); s.rep(); const frame = benchFrame(s.now(), .45);
+  for (let i=0; i<50; i++) c.updatePose(frame);
+  c.updatePose(benchFrame(NaN, .45)); c.updateBar({ x: .4, y: .5 }, NaN);
+  s.hold(0, 2000); expect(c.snapshot().count).toBe(1);
+});
+it("a right-side near arm counts with the same rules", () => {
+  const c = createBenchCounter(); c.start(0);
+  let t=0;
+  const send = (d: number, n: number) => { for(let i=0;i<n;i++) { t+=60; const f=benchFrame(t,d); f.joints.forEach(j => { j.name = j.name.replace("left", "right") as typeof j.name; }); c.updatePose(f); } };
+  send(0,12); send(.2,4); send(.45,5); send(.2,4); send(0,6);
+  expect(c.snapshot().count).toBe(1);
+});

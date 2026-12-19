@@ -107,7 +107,7 @@ function RecordExercisePicker({ today }: { today: string[] }) {
         </form>
         <label htmlFor="record-profile">Rep counting profile</label>
         <select id="record-profile" value={selected.profile} onChange={event => update(selected, { profile: event.target.value as MovementProfile }, "Rep counting profile saved.")}>{profiles}</select>
-        <p className="muted aside-label">{selected.profile === "manual" ? "Manual reps selected. No automatic counter." : selected.profile === "push-up" ? "Standard push-up estimates are available during a filmed set with body tracking enabled." : "This movement profile has no automatic counter yet."}</p>
+        <p className="muted aside-label">{selected.profile === "manual" ? "Manual reps selected. No automatic counter." : selected.profile === "push-up" ? "Standard push-up estimates are available during a filmed set with body tracking enabled." : selected.profile === "bench" ? "Bench-press estimates are available during a filmed set with body tracking enabled, including a custom paused-bench variant. Tap to track bar can support the estimate." : "This movement profile has no automatic counter yet."}</p>
       </>}
     </div>
     <form className="record-add stack" noValidate onSubmit={event => {

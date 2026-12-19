@@ -10,12 +10,15 @@ type Props = {
   /** performance.now() at the start of the active set, or null outside a set. */
   recordStart: () => number | null;
   onState: (state: BarLockState) => void;
+  onSample?: (point: { x: number; y: number } | null, timestamp: number) => void;
   /** Change this number to drop the current lock. */
   resetSignal: number;
 };
 
 /** "Tap to track bar": follows the tapped image patch on this device. Frames and points never leave the tab. */
-export function BarTrackOverlay({ video, mirrored, trail, recordStart, onState, resetSignal }: Props) {
+export function BarTrackOverlay({ video, mirrored, trail, recordStart, onState, onSample, resetSignal }: Props) {
+  const sampleRef = useRef(onSample);
+  sampleRef.current = onSample;
   const canvas = useRef<HTMLCanvasElement>(null);
   const tracker = useRef(createBarTracker());
   const pending = useRef<{ x: number; y: number } | null>(null);
@@ -96,6 +99,7 @@ export function BarTrackOverlay({ video, mirrored, trail, recordStart, onState, 
           if (r.status === "tracking") point.current = { x: r.x, y: r.y };
           else { point.current = null; trail.breakSegment(); report(r.reason); }
         }
+        sampleRef.current?.(point.current, now);
         const start = recordStart();
         if (point.current && start !== null) trail.add({ t: now - start, x: point.current.x, y: point.current.y });
       }

@@ -7,6 +7,7 @@ import { BarTrackReplay } from "./bar-track-replay";
 import { BAR_STATE_TEXT, createTrail, type BarLockState, type TrackedPath } from "../lib/bar-tracker";
 import { createPoseFeed } from "../lib/pose-tracking";
 import { createPushUpCounter, type PushUpState } from "../lib/push-up-counter";
+import { createBenchCounter, EMPTY_BENCH, BENCH_SOURCE_TEXT, type BenchState, type BarSample } from "../lib/bench-counter";
 import type { MovementProfile } from "../lib/recorder-exercises";
 import {
   CAMERA_MESSAGES, COUNTDOWN_OPTIONS, classifyCameraError, formatElapsed, pickRecordingFormat,
@@ -45,6 +46,9 @@ export function RecordCamera({ exerciseName, profile = "manual", barbell = false
   const [reviewReps, setReviewReps] = useState("0");
   const [estimated, setEstimated] = useState(false);
   const pushUp = profile === "push-up";
+  const bench = profile === "bench";
+  const benchRef = useRef(createBenchCounter());
+  const [benchState, setBenchState] = useState<BenchState>(EMPTY_BENCH);
   const [barMode, setBarMode] = useState(false);
   const [barState, setBarState] = useState<BarLockState>("none");
   const [barReset, setBarReset] = useState(0);
@@ -56,17 +60,32 @@ export function RecordCamera({ exerciseName, profile = "manual", barbell = false
   useEffect(() => {
     const counter = counterRef.current;
     const unsubscribe = feedRef.current.subscribe(frame => {
-      if (!pushUp || phaseRef.current !== "recording") return;
-      setRepState(counter.update(frame));
+      if (phaseRef.current !== "recording") return;
+      if (pushUp) setRepState(counter.update(frame));
+      if (bench) setBenchState(benchRef.current.updatePose(frame));
     });
-    const unlost = feedRef.current.onLost(() => { counter.lost(); if (phaseRef.current === "recording") setRepState(counter.snapshot()); });
-    return () => { unsubscribe(); unlost(); counter.stop(); };
-  }, [pushUp]);
+    const unlost = feedRef.current.onLost(() => {
+      counter.lost();
+      if (phaseRef.current === "recording") {
+        if (pushUp) setRepState(counter.snapshot());
+        if (bench) { benchRef.current.poseLost(); setBenchState(benchRef.current.snapshot()); }
+      }
+    });
+    return () => { unsubscribe(); unlost(); counter.stop(); benchRef.current.stop(); };
+  }, [pushUp, bench]);
+  function barSample(sample: BarSample | null, timestamp: number) {
+    if (bench && phaseRef.current === "recording") setBenchState(benchRef.current.updateBar(sample, timestamp));
+  }
+  function barStatus(state: BarLockState) {
+    setBarState(state);
+    if (state !== "locked") barSample(null, performance.now());
+  }
   const embedded = typeof window !== "undefined" && isEmbedded();
 
   function clearTimer() { if (timerRef.current !== undefined) { window.clearInterval(timerRef.current); timerRef.current = undefined; } }
   function releaseCamera() {
     counterRef.current.stop();
+    benchRef.current.stop(performance.now());
     setTracking(false);
     requestRef.current++; // any permission arriving later is released on arrival
     clearTimer();
@@ -129,7 +148,9 @@ export function RecordCamera({ exerciseName, profile = "manual", barbell = false
       const type = recorder.mimeType || support.mimeType || "video/webm";
       const blob = new Blob(chunksRef.current, { type });
       chunksRef.current = []; recorderRef.current = null;
-      setReviewReps(String(counterRef.current.snapshot().count));
+      benchRef.current.stop(performance.now());
+      setBenchState(benchRef.current.snapshot());
+      setReviewReps(String(bench ? benchRef.current.snapshot().count : counterRef.current.snapshot().count));
       const start = recStartRef.current; recStartRef.current = null;
       setBarPath(barModeRef.current && start !== null ? { segments: trailRef.current.snapshot(), durationMs: Math.round(performance.now() - start), width: videoRef.current?.videoWidth ?? 0, height: videoRef.current?.videoHeight ?? 0 } : null);
       trailRef.current.reset(); setBarState("none");
@@ -143,19 +164,25 @@ export function RecordCamera({ exerciseName, profile = "manual", barbell = false
     recorderRef.current = recorder;
     recorder.start(1000);
     trailRef.current.reset(); recStartRef.current = performance.now();
-    const useCounter = pushUp && tracking;
+    benchRef.current.start(recStartRef.current);
+    if (!bench || !tracking) benchRef.current.stop();
+    setBenchState(benchRef.current.snapshot());
+    const useCounter = (pushUp || bench) && tracking;
     setEstimated(useCounter);
     counterRef.current.start(performance.now());
     if (!useCounter) counterRef.current.stop();
     setRepState(counterRef.current.snapshot());
     phaseRef.current = "recording";
     const started = Date.now(); setElapsed(0); setPhase("recording");
-    timerRef.current = window.setInterval(() => setElapsed(Date.now() - started), 250);
+    timerRef.current = window.setInterval(() => {
+      setElapsed(Date.now() - started);
+      if (bench) setBenchState(benchRef.current.advance(performance.now()));
+    }, 250);
   }
-  function endSet() { counterRef.current.stop(); phaseRef.current = "review"; clearTimer(); const r = recorderRef.current; if (r && r.state !== "inactive") r.stop(); }
+  function endSet() { benchRef.current.stop(performance.now()); setBenchState(benchRef.current.snapshot()); counterRef.current.stop(); phaseRef.current = "review"; clearTimer(); const r = recorderRef.current; if (r && r.state !== "inactive") r.stop(); }
 
-  function discard(message: string) { revokeClip(); setBarPath(null); setRepState({ count: 0, phase: "acquiring", markers: [] }); setEstimated(false); setPhase("idle"); setNotice(message); }
-  function retake() { revokeClip(); setBarPath(null); setRepState({ count: 0, phase: "acquiring", markers: [] }); setEstimated(false); void openCamera(facing); }
+  function discard(message: string) { revokeClip(); setBarPath(null); setBenchState(EMPTY_BENCH); setRepState({ count: 0, phase: "acquiring", markers: [] }); setEstimated(false); setPhase("idle"); setNotice(message); }
+  function retake() { revokeClip(); setBarPath(null); setBenchState(EMPTY_BENCH); setRepState({ count: 0, phase: "acquiring", markers: [] }); setEstimated(false); void openCamera(facing); }
   function stopCamera() { releaseCamera(); setPhase("idle"); }
   function switchCamera(next: Facing) { setFacing(next); if (phase === "preview") void openCamera(next); }
 
@@ -194,6 +221,10 @@ export function RecordCamera({ exerciseName, profile = "manual", barbell = false
       </svg>
       <p>Standard push-up: use a side or slight three-quarter view. Keep your near shoulder, elbow, wrist, hip and ankle in frame. Enable body tracking, then start your set in a clearly visible straight-arm top position.</p>
     </div>}
+    {bench && <div className="record-tip stack">
+      <p>Barbell bench press: film side-on with the phone standing still. Keep the near plate, shoulder, elbow and wrist visible. Enable body tracking; optionally use Tap to track bar on the near plate or sleeve.</p>
+      <p>After recording starts, hold the unracked bar steady at the top until the counter arms. Lower, pause or reverse at the bottom, then press back to the top. Unracking, reracking and half reps are not counted.</p>
+    </div>}
     {phase === "idle" && <>
       <p className="record-tip">Framing tip: stand the phone sideways at hip height, 2–3 m away, so your whole body and the bar stay in view.</p>
       <fieldset className="record-facing"><legend>Camera</legend>
@@ -211,12 +242,17 @@ export function RecordCamera({ exerciseName, profile = "manual", barbell = false
     </div>}
     {live && <div className="record-stage">
       <video ref={videoRef} className={facing === "user" ? "record-video mirrored" : "record-video"} muted playsInline autoPlay aria-label="Live camera preview" />
-      {tracking && <PoseOverlay video={videoRef} mirrored={facing === "user"} feed={feedRef.current} nearSide={pushUp} onFailed={() => { setTracking(false); setTrackFailed(true); }} />}
-      {barbell && barMode && <BarTrackOverlay video={videoRef} mirrored={facing === "user"} trail={trailRef.current} recordStart={() => recStartRef.current} onState={setBarState} resetSignal={barReset} />}
+      {tracking && <PoseOverlay video={videoRef} mirrored={facing === "user"} feed={feedRef.current} nearSide={pushUp || bench} onFailed={() => { setTracking(false); setTrackFailed(true); }} />}
+      {barbell && barMode && <BarTrackOverlay video={videoRef} mirrored={facing === "user"} trail={trailRef.current} recordStart={() => recStartRef.current} onState={barStatus} onSample={barSample} resetSignal={barReset} />}
       {phase === "countdown" && <div className="record-countdown" aria-live="assertive">{remaining}</div>}
       {phase === "recording" && <div className="record-rec" role="timer" aria-live="off"><Circle aria-hidden="true" fill="currentColor" />REC {formatElapsed(elapsed)}</div>}
     </div>}
     {phase === "recording" && pushUp && <div className="push-up-count" role="status" aria-live="polite" aria-atomic="true"><strong>{repState.count}</strong><span>estimated reps</span><p>{!estimated ? "Body tracking is off. Enter your reps at review." : repState.phase === "acquiring" ? "Waiting for a clearly visible top position." : repState.phase === "bottom" ? "Bottom reached. Return to the top." : repState.phase === "top" ? "Top position ready." : "Rep in progress."}</p></div>}
+    {phase === "recording" && bench && <div className="push-up-count" role="status" aria-live="polite" aria-atomic="true">
+      <strong>{benchState.count}</strong><span>estimated reps</span>
+      <p>{!estimated ? "Body tracking is off. Enter your reps at review." : benchState.signals === "none" ? "Hold the unracked bar steady at the top with your near shoulder, elbow and wrist visible." : `${BENCH_SOURCE_TEXT[benchState.signals]} · ${benchState.phase === "top" ? "Armed at the top." : benchState.phase === "descending" ? "Lowering. Reach a distinct bottom, then press." : benchState.phase === "ascending" ? "Pressing. Return to the top." : "Reacquiring the top."}`}</p>
+      {!!benchState.review.length && <p>{benchState.review.length} {benchState.review.length === 1 ? "stretch needs" : "stretches need"} review. Check the clip after the set.</p>}
+    </div>}
     {live && barbell && barMode && <div className="bar-track-panel stack">
       <p role="status" aria-live="polite"><strong>Tap to track bar:</strong> {barState === "locked" ? (phase === "recording" ? "Following the tapped point." : "Locked. Move the bar a little: the yellow dot should stay on the point you tapped. If it does not, tap again.") : BAR_STATE_TEXT[barState]}</p>
       {phase === "preview" && <p className="muted aside-label">Film from the side with the phone standing still. You can start the set without a lock; the clip still records. Tracking runs on this device, and the points stay in this tab with the clip.</p>}
@@ -247,13 +283,21 @@ export function RecordCamera({ exerciseName, profile = "manual", barbell = false
     {phase === "review" && clip && <div className="stack">
       {barPath ? <BarTrackReplay clipUrl={clip.url} label={`Recorded set: ${exerciseName}`} path={barPath} />
         : <video className="record-video" src={clip.url} controls playsInline aria-label={`Recorded set: ${exerciseName}`} />}
-      {pushUp && <div className="stack">
-        <p>{estimated ? `Estimated count: ${repState.count}. Review the clip and correct it below.` : "No automatic estimate. Enter your reps below."}</p>
+      {(pushUp || bench) && <div className="stack">
+        <p>{estimated ? `Estimated count: ${bench ? benchState.count : repState.count}. Review the clip and correct it below.` : "No automatic estimate. Enter your reps below."}</p>
         <label htmlFor="review-reps">Reps for this set</label>
         <input id="review-reps" type="number" min="0" step="1" value={reviewReps} onChange={e => setReviewReps(e.target.value)} />
         {(!/^\d+$/.test(reviewReps) || !Number.isSafeInteger(Number(reviewReps))) && <p className="error" role="alert">Enter a whole number of zero or more.</p>}
         <p className="muted aside-label">This correction stays with this clip in this tab. It is not saved to workout history.</p>
-        {!!repState.markers.length && <ul aria-label="Estimated rep markers">{repState.markers.map(m => <li key={m.rep}>Rep {m.rep} · {(m.elapsedMs / 1000).toFixed(1)} s</li>)}</ul>}
+        {pushUp && !!repState.markers.length && <ul aria-label="Estimated rep markers">{repState.markers.map(m => <li key={m.rep}>Rep {m.rep} · {(m.elapsedMs / 1000).toFixed(1)} s</li>)}</ul>}
+      </div>}
+      {bench && <div className="stack">
+        <h3>Bench-press review</h3>
+        <p>Times are measured from the start of recording. Conflicting signals and stretches where both signals were lost are not counted. Check these stretches in the clip and correct the total above.</p>
+        {!!benchState.reps.length && <ul aria-label="Bench-press rep times">{benchState.reps.map(r => <li key={r.rep}>Rep {r.rep} · Start {(r.startMs / 1000).toFixed(1)} s · Bottom {(r.bottomMs / 1000).toFixed(1)} s · Finish {(r.finishMs / 1000).toFixed(1)} s · {BENCH_SOURCE_TEXT[r.source]}</li>)}</ul>}
+        {!!benchState.review.length && <ul aria-label="Bench-press stretches to review">{benchState.review.map((r, i) => <li key={i}>Review {(r.fromMs / 1000).toFixed(1)} s to {(r.toMs / 1000).toFixed(1)} s · {r.reason === "conflict" ? "Reliable body and bar signals disagreed." : "Both signals were lost."}</li>)}</ul>}
+        {!benchState.review.length && <p>No conflict or total-loss stretches were flagged. That does not confirm the estimate is correct.</p>}
+        <p className="muted aside-label">The raw observed bar trace remains in Tap to track bar: replay when that mode was enabled. Rep counting never smooths, cuts or replaces those points. Estimates and review marks stay in this tab, not workout history.</p>
       </div>}
       <p className="muted aside-label">This clip exists only in this tab. It disappears when you discard it or leave Record.</p>
       <div className="actions">
@@ -262,6 +306,6 @@ export function RecordCamera({ exerciseName, profile = "manual", barbell = false
       </div>
     </div>}
     <p role="status" aria-live="polite">{notice}</p>
-    <p className="muted aside-label">{pushUp ? "Standard push-up rep counts are estimates. Other variations and bar paths are not supported." : barbell ? "Automatic reps for this movement are not active yet. Tap to track bar follows one tapped point in the camera picture; measured bar paths, distance and speed are not available." : "Automatic reps for this movement and bar paths are not active yet."} Estimates are a training aid, not medical or safety advice.</p>
+    <p className="muted aside-label">{pushUp ? "Standard push-up rep counts are estimates. Other variations and bar paths are not supported." : bench ? "Bench-press reps are estimates, including custom exercises assigned the Bench press profile. Body tracking is used on its own when the bar lock is unavailable; reliable body and bar signals are combined when both are present. No calibrated distance or speed is available." : barbell ? "Automatic reps for this movement are not active yet. Tap to track bar follows one tapped point in the camera picture; measured bar paths, distance and speed are not available." : "Automatic reps for this movement and bar paths are not active yet."} Estimates are a training aid, not medical or safety advice.</p>
   </section>;
 }
